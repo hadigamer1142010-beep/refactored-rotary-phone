@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengurus Bola Sepak Liga Super Malaysia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.25); }
+            50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.55); }
+        }
+        .trophy-glow {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+    <!-- MODAL PENGESAHAN TERSUAI (MENGGANTIKAN CONFIRM/ALERT) -->
+    <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <h3 id="modalTitle" class="text-lg font-black text-white mb-2">Pengesahan</h3>
+            <p id="modalBody" class="text-sm text-slate-300 mb-6 leading-relaxed">Adakah anda pasti?</p>
+            <div class="flex justify-end gap-2.5">
+                <button id="modalCancelBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                    Batal
+                </button>
+                <button id="modalConfirmBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition">
+                    Teruskan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKRIN 0: GERBANG LOG MASUK & PENDAFTARAN AKAUN E-MEL -->
+    <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950 via-slate-950 to-slate-950">
+        <div class="max-w-md w-full bg-slate-900/95 border border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 backdrop-blur-md">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    Liga Malaysia • Edisi Rasmi
+                </div>
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-9 h-9 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                    PENGURUS <span class="text-emerald-400">LIGA SUPER</span>
+                </h1>
+                <p class="text-slate-400 text-xs sm:text-sm mt-1.5">
+                    Log masuk menggunakan alamat e-mel untuk mengurus kelab pilihan anda dan menyimpan rekod kejuaraan.
+                </p>
+            </div>
+
+            <!-- Penukar Mod Log Masuk / Daftar Akaun Baharu -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 mb-5">
+                <button type="button" id="authModeLoginBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition">
+                    Log Masuk
+                </button>
+                <button type="button" id="authModeRegisterBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">
+                    Daftar Akaun Baharu
+                </button>
+            </div>
+
+            <!-- Mesej Ralat / Makluman -->
+            <div id="authMessageBox" class="hidden mb-4 p-3 rounded-xl border text-xs font-semibold"></div>
+
+            <!-- Borang Log Masuk / Daftar -->
+            <form id="authForm" novalidate class="space-y-4">
+                <div id="registerNameField" class="hidden">
+                    <label for="authManagerName" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Nama Pengurus / Ketua Jurulatih
+                    </label>
+                    <input type="text" id="authManagerName" maxlength="28"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white font-semibold outline-none transition"
+                        placeholder="Contoh: Coach Harimau">
+                </div>
+
+                <div>
+                    <label for="authEmail" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Alamat E-mel
+                    </label>
+                    <input type="email" id="authEmail" required
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white font-semibold outline-none transition"
+                        placeholder="pengurus@ligamalaysia.my">
+                </div>
+
+                <div>
+                    <label for="authPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Kata Laluan (Minimum 6 Aksara)
+                    </label>
+                    <input type="password" id="authPassword" required
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white font-semibold outline-none transition"
+                        placeholder="••••••">
+                </div>
+
+                <button type="submit" id="authSubmitBtn"
+                    class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black uppercase tracking-wider text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer">
+                    ⚽ Log Masuk & Mula Mengurus
+                </button>
+            </form>
+
+            <!-- Senarai Akaun Pantas Pernah Digunakan pada Peranti Ini -->
+            <div id="recentAccountsBox" class="hidden mt-5 pt-4 border-t border-slate-800">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Akaun Tersimpan pada Peranti Ini:</p>
+                <div id="recentAccountsList" class="flex flex-col gap-1.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKRIN 1: PEMILIHAN 12 KELAB RASMI LIGA SUPER MALAYSIA -->
+    <div id="setupScreen" class="hidden min-h-screen flex items-center justify-center p-3 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950">
+        <div class="max-w-6xl w-full bg-slate-900/95 border border-slate-800 rounded-3xl shadow-2xl p-5 sm:p-8 backdrop-blur-md">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-6 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        Liga Super • Piala FA • Piala Malaysia
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                        PILIH KELAB <span class="text-emerald-400">LIGA SUPER MALAYSIA</span>
+                    </h1>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">Pilih 1 daripada 12 kelab rasmi Malaysia, kendalikan bintang tempatan & import, serta menangi kejuaraan Treble.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
+                    <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl text-xs">
+                        <span class="text-slate-400">Pengurus:</span>
+                        <span id="setupUserEmail" class="font-bold text-emerald-400 truncate max-w-[190px]">-</span>
+                        <button type="button" id="setupLogoutBtn" class="ml-1 px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-300 font-bold text-[11px] transition">
+                            Log Keluar
+                        </button>
+                    </div>
+                    <div id="loadSaveContainer" class="hidden">
+                        <button id="loadSavedBtn" class="w-full px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-bold text-xs transition flex items-center justify-center gap-2">
+                            <span>📂</span> Sambung Kerjaya Disimpan (<span id="savedClubPreview">-</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Nama Pengurus -->
+            <div class="mb-6 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <label for="managerNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Nama Ketua Jurulatih / Pengurus</label>
+                    <p class="text-[11px] text-slate-500">Nama ini akan dipaparkan pada papan pemuka kelab dan rekod Kabinet Trofi.</p>
+                </div>
+                <input type="text" id="managerNameInput" maxlength="28" value="Coach Malaya"
+                    class="w-full sm:w-72 bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none transition">
+            </div>
+
+            <!-- Grid 12 Kelab Liga Super -->
+            <div id="clubSelectionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 mb-6 max-h-[54vh] overflow-y-auto pr-1">
+                <!-- Dijana secara dinamik oleh JS -->
+            </div>
+
+            <!-- Butang Mula Kerjaya -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800">
+                <div id="selectedClubSummary" class="text-xs sm:text-sm text-slate-300 font-medium">
+                    Sila klik salah satu kelab di atas untuk melihat sasaran musim & bajet perpindahan.
+                </div>
+                <button id="startCareerBtn" disabled
+                    class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black uppercase tracking-wider text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer disabled:cursor-not-allowed">
+                    ⚽ Tandatangani Kontrak & Mula Musim
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKRIN 2: PAPAN PEMUKA PENGURUSAN UTAMA -->
+    <div id="dashboardScreen" class="hidden min-h-screen flex flex-col">
+
+        <!-- BAR ATAS (TOP HEADER) -->
+        <header class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-6 py-3 sticky top-0 z-30 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Identiti Kelab & Pengurus -->
+                <div class="flex items-center gap-3">
+                    <div id="headerClubBadge" class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shadow-lg border border-white/20 shrink-0">
+                        JDT
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="headerClubName" class="text-base sm:text-lg font-black text-white truncate">Johor Darul Ta'zim</h2>
+                            <span id="headerLeaguePos" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">Tangga #1</span>
+                            <span id="headerTrophyCount" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold">🏆 0 Piala</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">
+                            🏟️ <span id="headerStadium" class="text-slate-300 font-medium">-</span> •
+                            Pengurus: <span id="headerManagerName" class="text-slate-200 font-semibold">-</span>
+                            (<span id="headerUserEmail" class="text-emerald-400 font-semibold">-</span>)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Metrik Kewangan, Minggu & Butang Tindakan -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+                        <span class="text-[10px] uppercase text-slate-400 block">Minggu / Pertandingan</span>
+                        <span id="headerWeek" class="font-bold text-xs text-white">M1 • 1/28 (Liga Super)</span>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+                        <span class="text-[10px] uppercase text-slate-400 block">Baki Bajet Kelab</span>
+                        <span id="headerBudget" class="font-bold text-xs text-emerald-400">RM 0</span>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+                        <span class="text-[10px] uppercase text-slate-400 block">Rating Skuad</span>
+                        <span id="headerSquadOvr" class="font-bold text-xs text-cyan-400">80 OVR</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 ml-auto lg:ml-1">
+                        <button id="saveGameBtn" title="Simpan Kemajuan" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition text-xs font-bold flex items-center gap-1">
+                            💾 <span class="hidden sm:inline">Simpan</span>
+                        </button>
+                        <button id="soundToggleBtn" title="Bunyi Stadium" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-xs">
+                            🔊
+                        </button>
+                        <button id="switchClubBtn" title="Tukar Kelab" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition text-xs font-bold">
+                            Tukar Kelab
+                        </button>
+                        <button id="dashboardLogoutBtn" title="Log Keluar" class="px-3 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 text-rose-300 border border-rose-800 transition text-xs font-bold">
+                            Log Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVIGASI TAB PENGURUSAN -->
+        <nav class="bg-slate-900/70 border-b border-slate-800 px-3 sm:px-6 overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex items-center gap-1.5 py-2 min-w-max">
+                <button data-tab="matchday" class="nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition">
+                    ⚽ Hari Perlawanan
+                </button>
+                <button data-tab="squad" class="nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+                    📋 Skuad & Taktik
+                </button>
+                <button data-tab="league" class="nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+                    📊 Carta & Jadual Piala
+                </button>
+                <button data-tab="transfers" class="nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+                    💼 Pasaran Perpindahan
+                </button>
+                <button data-tab="training" class="nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+                    🏋️ Latihan & Kewangan
+                </button>
+                <button data-tab="trophies" class="nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300 hover:bg-slate-800 transition">
+                    🏆 Kabinet Trofi
+                </button>
+            </div>
+        </nav>
+
+        <!-- KANDUNGAN UTAMA -->
+        <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
+
+            <!-- TAB 1: HARI PERLAWANAN & SIMULASI 2D -->
+            <section id="tab-matchday" class="tab-section space-y-5">
+                <!-- Banner Tamat Musim (Apabila 28 Minggu Selesai) -->
+                <div id="seasonEndBanner" class="hidden bg-gradient-to-r from-amber-950/90 via-slate-900 to-emerald-950/90 border border-amber-500/50 rounded-3xl p-6 text-center shadow-2xl">
+                    <div class="text-4xl mb-2">🏆🎉</div>
+                    <h3 id="seasonEndTitle" class="text-xl sm:text-2xl font-black text-amber-300">Musim Liga Malaysia Telah Tamat!</h3>
+                    <p id="seasonEndSummary" class="text-sm text-slate-300 max-w-2xl mx-auto mt-2 mb-5">Ringkasan musim...</p>
+                    <button id="startNextSeasonBtn" class="px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black uppercase tracking-wider text-sm transition shadow-lg">
+                        🚀 Teruskan ke Musim Seterusnya
+                    </button>
+                </div>
+
+                <!-- Kad Pra-Perlawanan / Papan Skor Langsung -->
+                <div id="matchdayActiveCard" class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span id="matchCompBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase tracking-wider">
+                                LIGA SUPER MALAYSIA • MINGGU 1
+                            </span>
+                            <span id="matchVenueLabel" class="text-xs text-slate-400 hidden sm:inline">🏟️ Stadium</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400 font-semibold">Kelajuan:</span>
+                            <button data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">1x</button>
+                            <button data-speed="2" class="speed-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">2x</button>
+                            <button data-speed="4" class="speed-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">4x</button>
+                        </div>
+                    </div>
+
+                    <!-- Papan Skor Besar -->
+                    <div class="grid grid-cols-3 items-center gap-2 sm:gap-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-5">
+                        <div class="flex flex-col sm:flex-row items-center justify-end gap-2 sm:gap-3 text-center sm:text-right">
+                            <div>
+                                <div id="homeTeamName" class="font-black text-sm sm:text-lg text-white">Pasukan Tuan Rumah</div>
+                                <div id="homeTeamOvr" class="text-[11px] text-slate-400">OVR 80</div>
+                            </div>
+                            <div id="homeTeamBadge" class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-black text-sm sm:text-base border border-white/20 shrink-0">JDT</div>
+                        </div>
+
+                        <div class="text-center">
+                            <div id="matchClock" class="inline-block px-3 py-0.5 rounded-full bg-slate-800 text-emerald-400 font-black text-xs mb-1">00'</div>
+                            <div class="text-2xl sm:text-4xl font-black tracking-wider text-white">
+                                <span id="homeScore">0</span> - <span id="awayScore">0</span>
+                            </div>
+                            <div id="penaltyScoreText" class="hidden text-[11px] font-bold text-amber-400 mt-0.5">Penalti: 0 - 0</div>
+                        </div>
+
+                        <div class="flex flex-col-reverse sm:flex-row items-center justify-start gap-2 sm:gap-3 text-center sm:text-left">
+                            <div id="awayTeamBadge" class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-black text-sm sm:text-base border border-white/20 shrink-0">SEL</div>
+                            <div>
+                                <div id="awayTeamName" class="font-black text-sm sm:text-lg text-white">Pasukan Pelawat</div>
+                                <div id="awayTeamOvr" class="text-[11px] text-slate-400">OVR 78</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Padang Mini 2D & Ulasan Langsung -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Padang 2D -->
+                        <div class="lg:col-span-7 flex flex-col gap-3">
+                            <div class="relative w-full aspect-[16/10] bg-emerald-950 rounded-2xl overflow-hidden border-2 border-emerald-700/60 shadow-inner">
+                                <canvas id="pitchCanvas" class="w-full h-full block"></canvas>
+                            </div>
+
+                            <!-- Kawalan Taktik & Pertukaran Langsung Semasa Perlawanan -->
+                            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-slate-400">Mentaliti Langsung:</span>
+                                    <select id="liveMentalitySelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-white outline-none">
+                                        <option value="defensive">Bertahan (Park Bus)</option>
+                                        <option value="balanced" selected>Seimbang</option>
+                                        <option value="attacking">Menyerang All-Out</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="quickSubBtn" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition">
+                                        🔄 Pertukaran Pemain Segar (<span id="subsLeftCount">3</span>)
+                                    </button>
+                                    <button id="kickoffBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider transition shadow-lg shadow-emerald-500/20">
+                                        ▶️ Sepak Mula
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ulasan Langsung Bahasa Melayu -->
+                        <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col h-[340px] sm:h-[380px]">
+                            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800">
+                                <h4 class="text-xs font-black uppercase tracking-wider text-emerald-400">🎙️ Ulasan Langsung Perlawanan</h4>
+                                <span id="matchStatusBadge" class="text-[11px] font-bold text-slate-400">Sedia</span>
+                            </div>
+                            <div id="commentaryFeed" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+                                <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300">
+                                    Selamat datang ke hari perlawanan! Semak kesebelasan utama anda dan tekan <strong>Sepak Mula</strong>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keputusan Perlawanan Minggu Ini -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6">
+                    <h3 class="text-sm font-black uppercase tracking-wider text-slate-300 mb-3">📰 Keputusan Perlawanan Pusingan Ini</h3>
+                    <div id="roundResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                        <div class="text-slate-500 italic">Belum ada perlawanan dimainkan pada minggu ini.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: SKUAD & TAKTIK -->
+            <section id="tab-squad" class="tab-section hidden space-y-5">
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-lg font-black text-white">Pengurusan Kesebelasan Utama & Taktik</h3>
+                            <p class="text-xs text-slate-400">Klik seorang pemain Utama dan seorang pemain Simpanan untuk menukar posisi mereka.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div>
+                                <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Formasi</label>
+                                <select id="formationSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none">
+                                    <option value="4-3-3">4-3-3 (Sayap Menyerang)</option>
+                                    <option value="4-2-3-1">4-2-3-1 (Moden Seimbang)</option>
+                                    <option value="4-4-2">4-4-2 (Klasik Dua Penyerang)</option>
+                                    <option value="3-5-2">3-5-2 (Dominasi Tengah)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Gaya Permainan</label>
+                                <select id="tacticStyleSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none">
+                                    <option value="balanced">Seimbang & Penguasaan Bola</option>
+                                    <option value="attacking">Gegenpressing & Menyerang</option>
+                                    <option value="defensive">Serangan Balas Pantas</option>
+                                </select>
+                            </div>
+                            <button id="autoPickBestBtn" class="mt-4 sm:mt-5 px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition">
+                                ✨ Pilih 11 Terbaik Automatik
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="swapInstructionBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold flex items-center justify-between">
+                        <span id="swapInstructionText">Pilih pemain kedua untuk melengkapkan pertukaran...</span>
+                        <button id="cancelSwapBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px]">Batal</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Kesebelasan Utama -->
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-3">🟢 Kesebelasan Utama (11 Pemain)</h4>
+                            <div id="startingXIList" class="space-y-2"></div>
+                        </div>
+                        <!-- Pemain Simpanan -->
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-wider text-amber-400 mb-3">🟡 Pemain Simpanan & Skuad</h4>
+                            <div id="benchPlayersList" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: CARTA LIGA SUPER & KURUNGAN PIALA -->
+            <section id="tab-league" class="tab-section hidden space-y-6">
+                <!-- Carta Liga Super 12 Pasukan -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-lg font-black text-white">📊 Carta Rasmi Liga Super Malaysia</h3>
+                            <p class="text-xs text-slate-400">22 Perlawanan • Juara mara ke AFC Champions League Elite, Naib Juara ke ACL Two.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">#1 AFC Champions League Elite</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">#2 AFC Champions League Two</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                                    <th class="py-3 px-2">Ked</th>
+                                    <th class="py-3 px-2">Kelab</th>
+                                    <th class="py-3 px-2 text-center">P</th>
+                                    <th class="py-3 px-2 text-center">M</th>
+                                    <th class="py-3 px-2 text-center">S</th>
+                                    <th class="py-3 px-2 text-center">K</th>
+                                    <th class="py-3 px-2 text-center">JG</th>
+                                    <th class="py-3 px-2 text-center">GB</th>
+                                    <th class="py-3 px-2 text-center">PG</th>
+                                    <th class="py-3 px-2 text-center font-black text-white">Mata</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leagueTableBody" class="divide-y divide-slate-800/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Kurungan Kalah Mati Piala FA & Piala Malaysia -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-black text-amber-300">🏆 Kurungan Piala FA Malaysia</h3>
+                            <span id="faCupStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-xs font-bold text-slate-300">Pusingan Awal</span>
+                        </div>
+                        <div id="faCupBracketContainer" class="space-y-3 text-xs"></div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-black text-emerald-300">🏆 Kurungan Piala Malaysia</h3>
+                            <span id="malaysiaCupStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-xs font-bold text-slate-300">Menunggu Jadual</span>
+                        </div>
+                        <div id="malaysiaCupBracketContainer" class="space-y-3 text-xs"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: PASARAN PERPINDAHAN -->
+            <section id="tab-transfers" class="tab-section hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-lg font-black text-white">💼 Pasaran Perpindahan Pemain Liga Malaysia</h3>
+                            <p class="text-xs text-slate-400">Rekrut bintang skuad kebangsaan & pemain import berkualiti atau jual pemain untuk menambah dana kelab.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="transferPosFilter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                                <option value="ALL">Semua Posisi</option>
+                                <option value="GK">Penjaga Gol (GK)</option>
+                                <option value="DEF">Pertahanan (DEF)</option>
+                                <option value="MID">Tengah (MID)</option>
+                                <option value="FWD">Penyerang (FWD)</option>
+                            </select>
+                            <button id="refreshMarketBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700">
+                                🔄 Kemaskini Senarai
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Pemain Untuk Dibeli -->
+                        <div class="lg:col-span-7">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-3">Pemain Tersedia Untuk Ditandatangani</h4>
+                            <div id="transferMarketList" class="space-y-2.5"></div>
+                        </div>
+
+                        <!-- Jual Pemain Skuad Sendiri -->
+                        <div class="lg:col-span-5">
+                            <h4 class="text-xs font-black uppercase tracking-wider text-rose-400 mb-3">Skuad Anda (Jual Pemain)</h4>
+                            <div id="sellSquadList" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: LATIHAN & KEWANGAN -->
+            <section id="tab-training" class="tab-section hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Program Latihan -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
+                        <h3 class="text-lg font-black text-white mb-1">🏋️ Fokus Latihan Mingguan</h3>
+                        <p class="text-xs text-slate-400 mb-5">Program latihan memberi kesan kepada pemulihan stamina dan peningkatan rating pemain selepas setiap perlawanan.</p>
+
+                        <div class="space-y-3" id="trainingOptionsList">
+                            <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition">
+                                <input type="radio" name="trainingFocus" value="recovery" class="mt-1 accent-emerald-500">
+                                <div>
+                                    <div class="font-bold text-sm text-emerald-300">Pemulihan Fizikal & Fisioterapi</div>
+                                    <p class="text-xs text-slate-400 mt-0.5">Memulihkan +22% stamina pemain selepas perlawanan. Sangat sesuai ketika jadual padat Liga & Piala.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition">
+                                <input type="radio" name="trainingFocus" value="balanced" checked class="mt-1 accent-emerald-500">
+                                <div>
+                                    <div class="font-bold text-sm text-cyan-300">Latihan Taktikal Seimbang</div>
+                                    <p class="text-xs text-slate-400 mt-0.5">Memulihkan +14% stamina dan peluang sederhana meningkatkan OVR pemain muda.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition">
+                                <input type="radio" name="trainingFocus" value="intensive" class="mt-1 accent-emerald-500">
+                                <div>
+                                    <div class="font-bold text-sm text-amber-300">Latihan Intensif & Penyudah</div>
+                                    <p class="text-xs text-slate-400 mt-0.5">Peluang tinggi meningkatkan rating (OVR) pemain (+1 OVR), tetapi pemulihan stamina hanya +7%.</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="mt-5 pt-5 border-t border-slate-800">
+                            <button id="boostTeamMoraleBtn" class="w-full py-3 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs transition">
+                                🍽️ Kem Bina Semangat & Pemulihan Kilat (Kos: RM 250,000 • +15% Stamina Semua Pemain)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Penyata Kewangan Kelab -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
+                        <h3 class="text-lg font-black text-white mb-1">💰 Penyata Kewangan Kelab</h3>
+                        <p class="text-xs text-slate-400 mb-5">Pendapatan dijana daripada kutipan tiket perlawanan di stadium sendiri, penajaan mingguan, dan hadiah kemenangan piala.</p>
+
+                        <div class="grid grid-cols-2 gap-3 mb-5">
+                            <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+                                <span class="text-[11px] text-slate-400 block">Baki Dana Semasa</span>
+                                <span id="financeCurrentBudget" class="text-lg sm:text-xl font-black text-emerald-400">RM 0</span>
+                            </div>
+                            <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+                                <span class="text-[11px] text-slate-400 block">Gaji Mingguan Skuad</span>
+                                <span id="financeWeeklyWage" class="text-lg sm:text-xl font-black text-rose-400">RM 0</span>
+                            </div>
+                        </div>
+
+                        <h4 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2.5">Rekod Transaksi Terkini</h4>
+                        <div id="financeLogList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1 text-xs"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: KABINET TROFI & SEJARAH KEJUARAAN -->
+            <section id="tab-trophies" class="tab-section hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-black text-amber-300">🏆 Kabinet Trofi Rasmi Kelab</h3>
+                            <p class="text-xs sm:text-sm text-slate-400">Koleksi piala berprestij Liga Malaysia yang berjaya dimenangi di bawah kendalian <span id="cabinetManagerName" class="text-white font-bold">Pengurus</span>.</p>
+                        </div>
+                        <div class="px-4 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-black text-sm">
+                            Jumlah Trofi: <span id="cabinetTotalCount">0</span>
+                        </div>
+                    </div>
+
+                    <!-- 3 Piala Utama (SVG & Kad Visual) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+                        <!-- Piala Liga Super -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-3xl p-6 text-center trophy-glow">
+                            <div class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-gradient-to-b from-amber-400/20 to-amber-600/5 border border-amber-400/30 flex items-center justify-center">
+                                <svg class="w-12 h-12 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 003.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+                                </svg>
+                            </div>
+                            <h4 class="font-black text-base text-white">Piala Liga Super Malaysia</h4>
+                            <p class="text-xs text-slate-400 mt-1">Kejuaraan Utama Liga Domestik</p>
+                            <div class="mt-4 inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-black text-sm">
+                                <span id="trophyLigaSuperCount">0</span>x Juara
+                            </div>
+                        </div>
+
+                        <!-- Piala FA Malaysia -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-3xl p-6 text-center trophy-glow">
+                            <div class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-gradient-to-b from-cyan-400/20 to-cyan-600/5 border border-cyan-400/30 flex items-center justify-center">
+                                <svg class="w-12 h-12 text-cyan-400" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M18 2H6v2H3v4c0 2.76 2.24 5 5 5h.34A6.01 6.01 0 0011 15.92V19H8v2h8v-2h-3v-3.08A6.01 6.01 0 0015.66 13H16c2.76 0 5-2.24 5-5V4h-3V2zM5 8V6h1v5c-1.1 0-2-.9-2-2zm14 0c0 1.1-.9 2-2 2V6h2v2z"/>
+                                </svg>
+                            </div>
+                            <h4 class="font-black text-base text-white">Piala FA Malaysia</h4>
+                            <p class="text-xs text-slate-400 mt-1">Kejohanan Kalah Mati Kebangsaan</p>
+                            <div class="mt-4 inline-block px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-black text-sm">
+                                <span id="trophyFaCupCount">0</span>x Juara
+                            </div>
+                        </div>
+
+                        <!-- Piala Malaysia -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-3xl p-6 text-center trophy-glow">
+                            <div class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-gradient-to-b from-emerald-400/20 to-emerald-600/5 border border-emerald-400/30 flex items-center justify-center">
+                                <svg class="w-12 h-12 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2L9 7H4l3 5-2 7h14l-2-7 3-5h-5l-3-5zm0 4.2l1.6 2.8h2.8l-1.7 2.8 1.1 4.2H8.2l1.1-4.2-1.7-2.8h2.8L12 6.2z"/>
+                                </svg>
+                            </div>
+                            <h4 class="font-black text-base text-white">Piala Malaysia</h4>
+                            <p class="text-xs text-slate-400 mt-1">Piala Berprestij & Tertua Asia</p>
+                            <div class="mt-4 inline-block px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-sm">
+                                <span id="trophyMalaysiaCupCount">0</span>x Juara
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sejarah Kejuaraan Mengikut Musim -->
+                    <div>
+                        <h4 class="text-sm font-black uppercase tracking-wider text-slate-300 mb-3">📜 Sejarah Kejuaraan & Rekod Musim</h4>
+                        <div id="trophyHistoryList" class="space-y-2.5 text-xs">
+                            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">
+                                Belum ada trofi dimenangi lagi. Menangi Liga Super, Piala FA, atau Piala Malaysia untuk mengukir sejarah kelab anda!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        /**
+         * ENJIN UTAMA: PENGURUS BOLA SEPAK LIGA SUPER MALAYSIA
+         * Merangkumi Sistem Akaun E-mel Pengurus, 12 Kelab Sebenar Liga Malaysia,
+         * Liga Super (22 Perlawanan), Piala FA Malaysia (Kalah Mati), Piala Malaysia (Kalah Mati),
+         * Simulasi Hari Perlawanan 2D, Pasaran Perpindahan, Latihan, dan Kabinet Trofi.
+         */
+
+        // --- 1. SISTEM PENYIMPANAN BERASASKAN AKAUN E-MEL ---
+        const ACCOUNTS_INDEX_KEY = 'plsm_email_accounts_v2';
+        const ACTIVE_EMAIL_KEY = 'plsm_active_session_email_v2';
+
+        function getAccountsMap() {
+            try {
+                return JSON.parse(localStorage.getItem(ACCOUNTS_INDEX_KEY)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveAccountsMap(map) {
+            localStorage.setItem(ACCOUNTS_INDEX_KEY, JSON.stringify(map));
+        }
+
+        function getCareerStorageKey(email) {
+            return `plsm_career_data_${email.toLowerCase().trim()}`;
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        // --- 2. PANGKALAN DATA 12 KELAB RASMI LIGA SUPER MALAYSIA & PEMAIN SEBENAR ---
+        const MALAYSIA_CLUBS_DATA = [
+            {
+                id: 'jdt',
+                short: 'JDT',
+                name: "Johor Darul Ta'zim",
+                stadium: 'Stadium Sultan Ibrahim, Iskandar Puteri',
+                color: '#1d4ed8',
+                secondary: '#dc2626',
+                budget: 18000000,
+                objective: 'Juara Treble (Liga Super, Piala FA & Piala Malaysia)',
+                players: [
+                    { name: 'Syihan Hazmi', pos: 'GK', ovr: 82, age: 28, value: 1800000 },
+                    { name: 'Matthew Davies', pos: 'DEF', ovr: 80, age: 29, value: 1600000 },
+                    { name: 'Jordi Amat', pos: 'DEF', ovr: 83, age: 32, value: 2200000 },
+                    { name: 'Shane Lowry', pos: 'DEF', ovr: 79, age: 34, value: 1300000 },
+                    { name: 'La\'Vere Corbin-Ong', pos: 'DEF', ovr: 81, age: 33, value: 1700000 },
+                    { name: 'Natxo Insa', pos: 'MID', ovr: 81, age: 37, value: 1500000 },
+                    { name: 'Hong Wan', pos: 'MID', ovr: 79, age: 24, value: 1600000 },
+                    { name: 'Juan Muniz', pos: 'MID', ovr: 83, age: 32, value: 2500000 },
+                    { name: 'Arif Aiman', pos: 'FWD', ovr: 85, age: 22, value: 3800000 },
+                    { name: 'Bergson da Silva', pos: 'FWD', ovr: 85, age: 33, value: 3500000 },
+                    { name: 'Heberty Fernandes', pos: 'FWD', ovr: 83, age: 35, value: 2600000 },
+                    { name: 'Farizal Marlias', pos: 'GK', ovr: 76, age: 37, value: 600000 },
+                    { name: 'Shahrul Saad', pos: 'DEF', ovr: 78, age: 30, value: 1200000 },
+                    { name: 'Afiq Fazail', pos: 'MID', ovr: 78, age: 29, value: 1300000 },
+                    { name: 'Romel Morales', pos: 'FWD', ovr: 80, age: 26, value: 1900000 }
+                ]
+            },
+            {
+                id: 'sel',
+                short: 'SEL',
+                name: 'Selangor FC',
+                stadium: 'Stadium MBPJ, Petaling Jaya',
+                color: '#dc2626',
+                secondary: '#facc15',
+                budget: 11500000,
+                objective: 'Tamat Top 2 Liga Super & Juara Piala',
+                players: [
+                    { name: 'Samuel Somerville', pos: 'GK', ovr: 77, age: 29, value: 1100000 },
+                    { name: 'Quentin Cheng', pos: 'DEF', ovr: 76, age: 24, value: 1050000 },
+                    { name: 'Safuwan Baharudin', pos: 'DEF', ovr: 79, age: 32, value: 1400000 },
+                    { name: 'Umar Eshmurodov', pos: 'DEF', ovr: 80, age: 31, value: 1600000 },
+                    { name: 'Fazly Mazlan', pos: 'DEF', ovr: 75, age: 30, value: 850000 },
+                    { name: 'Noor Al-Rawabdeh', pos: 'MID', ovr: 80, age: 27, value: 1800000 },
+                    { name: 'Mukhairi Ajmal', pos: 'MID', ovr: 78, age: 22, value: 1500000 },
+                    { name: 'Yohandry Orozco', pos: 'MID', ovr: 80, age: 33, value: 1700000 },
+                    { name: 'Faisal Halim', pos: 'FWD', ovr: 82, age: 26, value: 2600000 },
+                    { name: 'Ronnie Fernandez', pos: 'FWD', ovr: 80, age: 33, value: 1800000 },
+                    { name: 'Alvin Fortes', pos: 'FWD', ovr: 79, age: 29, value: 1600000 },
+                    { name: 'Khairulazhan Khalid', pos: 'GK', ovr: 75, age: 34, value: 650000 },
+                    { name: 'Harith Haiqal', pos: 'DEF', ovr: 76, age: 21, value: 1100000 },
+                    { name: 'Nooa Laine', pos: 'MID', ovr: 77, age: 21, value: 1350000 },
+                    { name: 'Syahir Bashah', pos: 'FWD', ovr: 75, age: 22, value: 900000 }
+                ]
+            },
+            {
+                id: 'tfc',
+                short: 'TFC',
+                name: 'Terengganu FC',
+                stadium: 'Stadium Sultan Mizan Zainal Abidin, Gong Badak',
+                color: '#0f172a',
+                secondary: '#f8fafc',
+                budget: 8500000,
+                objective: 'Kelayakan AFC (Top 3) & Akhir Piala',
+                players: [
+                    { name: 'Suhaimi Husin', pos: 'GK', ovr: 76, age: 29, value: 950000 },
+                    { name: 'Azam Azmi', pos: 'DEF', ovr: 78, age: 23, value: 1450000 },
+                    { name: 'Shahrul Nizam', pos: 'DEF', ovr: 77, age: 26, value: 1150000 },
+                    { name: 'Matthew Steenvoorden', pos: 'DEF', ovr: 78, age: 31, value: 1300000 },
+                    { name: 'Alif Zakaria', pos: 'DEF', ovr: 74, age: 25, value: 800000 },
+                    { name: 'Nurillo Tukhtasinov', pos: 'MID', ovr: 79, age: 27, value: 1550000 },
+                    { name: 'Manuel Ott', pos: 'MID', ovr: 78, age: 32, value: 1300000 },
+                    { name: 'Marin Pilj', pos: 'MID', ovr: 77, age: 27, value: 1250000 },
+                    { name: 'Safawi Rasid', pos: 'FWD', ovr: 79, age: 27, value: 1750000 },
+                    { name: 'Ivan Mamut', pos: 'FWD', ovr: 79, age: 27, value: 1650000 },
+                    { name: 'Akhyar Rashid', pos: 'FWD', ovr: 79, age: 25, value: 1750000 },
+                    { name: 'Rahadiazli Rahalim', pos: 'GK', ovr: 74, age: 22, value: 800000 },
+                    { name: 'Ubaidullah Shamsul', pos: 'DEF', ovr: 74, age: 20, value: 850000 },
+                    { name: 'Engku Nur Shakir', pos: 'FWD', ovr: 74, age: 25, value: 780000 }
+                ]
+            },
+            {
+                id: 'sab',
+                short: 'SAB',
+                name: 'Sabah FC',
+                stadium: 'Stadium Likas, Kota Kinabalu',
+                color: '#b91c1c',
+                secondary: '#1e3a8a',
+                budget: 8200000,
+                objective: 'Tamat Top 4 Liga Super',
+                players: [
+                    { name: 'Damien Lim', pos: 'GK', ovr: 76, age: 27, value: 950000 },
+                    { name: 'Rizal Ghazali', pos: 'DEF', ovr: 76, age: 31, value: 950000 },
+                    { name: 'Dominic Tan', pos: 'DEF', ovr: 78, age: 27, value: 1350000 },
+                    { name: 'Park Tae-su', pos: 'DEF', ovr: 79, age: 34, value: 1350000 },
+                    { name: 'Daniel Ting', pos: 'DEF', ovr: 77, age: 31, value: 1150000 },
+                    { name: 'Stuart Wilkin', pos: 'MID', ovr: 79, age: 26, value: 1600000 },
+                    { name: 'Telmo Castanheira', pos: 'MID', ovr: 78, age: 32, value: 1350000 },
+                    { name: 'Miguel Cifuentes', pos: 'MID', ovr: 78, age: 33, value: 1300000 },
+                    { name: 'Saddil Ramdani', pos: 'FWD', ovr: 80, age: 25, value: 1850000 },
+                    { name: 'Darren Lok', pos: 'FWD', ovr: 77, age: 33, value: 1200000 },
+                    { name: 'Ramon Machado', pos: 'FWD', ovr: 79, age: 33, value: 1550000 },
+                    { name: 'Khairul Fahmi', pos: 'GK', ovr: 74, age: 35, value: 600000 },
+                    { name: 'Gary Steven Robbat', pos: 'MID', ovr: 74, age: 31, value: 750000 },
+                    { name: 'Jafri Firdaus Chew', pos: 'FWD', ovr: 74, age: 26, value: 800000 }
+                ]
+            },
+            {
+                id: 'klc',
+                short: 'KLC',
+                name: 'Kuala Lumpur City FC',
+                stadium: 'Stadium Bola Sepak Kuala Lumpur, Cheras',
+                color: '#be123c',
+                secondary: '#f8fafc',
+                budget: 6800000,
+                objective: 'Tamat Separuh Atas Liga & Mara Jauh Piala',
+                players: [
+                    { name: 'Azri Ghani', pos: 'GK', ovr: 76, age: 25, value: 1000000 },
+                    { name: 'Kamal Azizi', pos: 'DEF', ovr: 75, age: 30, value: 850000 },
+                    { name: 'Giancarlo Gallifuoco', pos: 'DEF', ovr: 78, age: 30, value: 1300000 },
+                    { name: 'Kenny Pallraj', pos: 'DEF', ovr: 74, age: 31, value: 780000 },
+                    { name: 'Declan Lambert', pos: 'DEF', ovr: 76, age: 25, value: 1050000 },
+                    { name: 'Ryan Lambert', pos: 'MID', ovr: 76, age: 25, value: 1050000 },
+                    { name: 'Brendan Gan', pos: 'MID', ovr: 78, age: 35, value: 1250000 },
+                    { name: 'Zhafri Yahya', pos: 'MID', ovr: 76, age: 29, value: 1000000 },
+                    { name: 'Paulo Josue', pos: 'FWD', ovr: 81, age: 35, value: 1900000 },
+                    { name: 'Haqimi Azim', pos: 'FWD', ovr: 76, age: 21, value: 1150000 },
+                    { name: 'J. Partiban', pos: 'FWD', ovr: 75, age: 31, value: 850000 },
+                    { name: 'Hafizul Hakim', pos: 'GK', ovr: 73, age: 31, value: 650000 },
+                    { name: 'Anwar Ibrahim', pos: 'DEF', ovr: 73, age: 24, value: 720000 }
+                ]
+            },
+            {
+                id: 'kda',
+                short: 'KDA',
+                name: 'Kedah Darul Aman FC',
+                stadium: 'Stadium Darul Aman, Alor Setar',
+                color: '#15803d',
+                secondary: '#facc15',
+                budget: 6500000,
+                objective: 'Tamat Top 5 Liga Super',
+                players: [
+                    { name: 'Kalamullah Al-Hafiz', pos: 'GK', ovr: 76, age: 28, value: 980000 },
+                    { name: 'Rizal Ghazali Jr', pos: 'DEF', ovr: 74, age: 25, value: 780000 },
+                    { name: 'Cleylton Santos', pos: 'DEF', ovr: 77, age: 31, value: 1150000 },
+                    { name: 'Akmal Zahir', pos: 'DEF', ovr: 74, age: 30, value: 780000 },
+                    { name: 'Ariff Farhan', pos: 'DEF', ovr: 75, age: 27, value: 850000 },
+                    { name: 'Habib Haroon', pos: 'MID', ovr: 78, age: 23, value: 1350000 },
+                    { name: 'Sony Norde', pos: 'MID', ovr: 79, age: 34, value: 1450000 },
+                    { name: 'Amirul Hisyam', pos: 'MID', ovr: 74, age: 29, value: 780000 },
+                    { name: 'Syafiq Ahmad', pos: 'FWD', ovr: 78, age: 28, value: 1450000 },
+                    { name: 'Milos Gordic', pos: 'FWD', ovr: 77, age: 31, value: 1200000 },
+                    { name: 'Fayadh Zulkifli', pos: 'FWD', ovr: 75, age: 25, value: 900000 },
+                    { name: 'Ifwat Akmal', pos: 'GK', ovr: 73, age: 27, value: 650000 },
+                    { name: 'Hasbullah Abu Bakar', pos: 'MID', ovr: 73, age: 29, value: 680000 }
+                ]
+            },
+            {
+                id: 'srp',
+                short: 'SRP',
+                name: 'Sri Pahang FC',
+                stadium: 'Stadium Darul Makmur, Kuantan',
+                color: '#eab308',
+                secondary: '#1d4ed8',
+                budget: 6400000,
+                objective: 'Tamat Top 6 Liga Super',
+                players: [
+                    { name: 'Zarif Irfan', pos: 'GK', ovr: 75, age: 29, value: 850000 },
+                    { name: 'Azwan Aripin', pos: 'DEF', ovr: 74, age: 28, value: 750000 },
+                    { name: 'Stefano Brundo', pos: 'DEF', ovr: 78, age: 30, value: 1300000 },
+                    { name: 'Adam Nor Azlin', pos: 'DEF', ovr: 75, age: 28, value: 880000 },
+                    { name: 'Syazwan Andik', pos: 'DEF', ovr: 74, age: 27, value: 800000 },
+                    { name: 'Nor Azam Azih', pos: 'MID', ovr: 77, age: 29, value: 1250000 },
+                    { name: 'Kuvondik Ruziev', pos: 'MID', ovr: 77, age: 29, value: 1200000 },
+                    { name: 'Manuel Hidalgo', pos: 'MID', ovr: 79, age: 25, value: 1600000 },
+                    { name: 'Kpah Sherman', pos: 'FWD', ovr: 79, age: 32, value: 1500000 },
+                    { name: 'Sergio Aguero', pos: 'FWD', ovr: 78, age: 30, value: 1350000 },
+                    { name: 'Baqiuddin Shamsudin', pos: 'FWD', ovr: 74, age: 29, value: 780000 },
+                    { name: 'Izham Tarmizi', pos: 'GK', ovr: 74, age: 33, value: 680000 }
+                ]
+            },
+            {
+                id: 'prk',
+                short: 'PRK',
+                name: 'Perak FC',
+                stadium: 'Stadium Perak, Ipoh',
+                color: '#facc15',
+                secondary: '#0f172a',
+                budget: 5200000,
+                objective: 'Tamat Top 7 Liga Super',
+                players: [
+                    { name: 'Ramadhan Hamid', pos: 'GK', ovr: 73, age: 30, value: 680000 },
+                    { name: 'Tommy Mawat', pos: 'DEF', ovr: 74, age: 28, value: 750000 },
+                    { name: 'Luiz Henrique', pos: 'DEF', ovr: 76, age: 27, value: 1000000 },
+                    { name: 'Shivan Pillay', pos: 'DEF', ovr: 73, age: 23, value: 720000 },
+                    { name: 'Aiman Khairul', pos: 'DEF', ovr: 72, age: 24, value: 650000 },
+                    { name: 'Luciano Guaycochea', pos: 'MID', ovr: 78, age: 32, value: 1350000 },
+                    { name: 'Sunday Afolabi', pos: 'MID', ovr: 75, age: 24, value: 900000 },
+                    { name: 'Wan Zack Haikal', pos: 'MID', ovr: 75, age: 33, value: 850000 },
+                    { name: 'Clayton da Silva', pos: 'FWD', ovr: 76, age: 28, value: 1050000 },
+                    { name: 'Luka Milunovic', pos: 'FWD', ovr: 76, age: 31, value: 1000000 },
+                    { name: 'Hadi Fayyadh', pos: 'FWD', ovr: 73, age: 24, value: 750000 },
+                    { name: 'Haziq Nadzli', pos: 'GK', ovr: 75, age: 26, value: 900000 }
+                ]
+            },
+            {
+                id: 'nsfc',
+                short: 'NSFC',
+                name: 'Negeri Sembilan FC',
+                stadium: 'Stadium Tuanku Abdul Rahman, Paroi',
+                color: '#eab308',
+                secondary: '#dc2626',
+                budget: 4500000,
+                objective: 'Kekal Kompetitif di Pertengahan Liga',
+                players: [
+                    { name: 'Aqil Razak', pos: 'GK', ovr: 72, age: 26, value: 620000 },
+                    { name: 'Annas Rahmat', pos: 'DEF', ovr: 73, age: 29, value: 680000 },
+                    { name: 'Aliyu Abubakar', pos: 'DEF', ovr: 75, age: 27, value: 880000 },
+                    { name: 'Nasrullah Haniff', pos: 'DEF', ovr: 73, age: 33, value: 650000 },
+                    { name: 'Che Rashid', pos: 'DEF', ovr: 73, age: 29, value: 680000 },
+                    { name: 'Takumi Sasaki', pos: 'MID', ovr: 76, age: 26, value: 1050000 },
+                    { name: 'Jacque Faye', pos: 'MID', ovr: 75, age: 29, value: 880000 },
+                    { name: 'Barathkumar', pos: 'MID', ovr: 73, age: 32, value: 660000 },
+                    { name: 'Mika Junco', pos: 'FWD', ovr: 75, age: 31, value: 900000 },
+                    { name: 'Hadini Azman', pos: 'FWD', ovr: 73, age: 29, value: 700000 },
+                    { name: 'Hein Htet Aung', pos: 'FWD', ovr: 75, age: 22, value: 950000 },
+                    { name: 'Tauffiq Ar Rasyid', pos: 'GK', ovr: 72, age: 28, value: 600000 }
+                ]
+            },
+            {
+                id: 'pen',
+                short: 'PEN',
+                name: 'Penang FC',
+                stadium: 'Stadium Bandaraya, George Town',
+                color: '#0284c7',
+                secondary: '#f8fafc',
+                budget: 4600000,
+                objective: 'Tamat Top 8 Liga Super',
+                players: [
+                    { name: 'Sikh Izhan Nazrel', pos: 'GK', ovr: 75, age: 22, value: 950000 },
+                    { name: 'Fairuz Zakaria', pos: 'DEF', ovr: 73, age: 26, value: 680000 },
+                    { name: 'Rafael Vitor', pos: 'DEF', ovr: 77, age: 31, value: 1150000 },
+                    { name: 'Richmond Ankrah', pos: 'DEF', ovr: 74, age: 24, value: 780000 },
+                    { name: 'Adib Raop', pos: 'DEF', ovr: 74, age: 24, value: 800000 },
+                    { name: 'Neto Oliveira', pos: 'MID', ovr: 75, age: 28, value: 880000 },
+                    { name: 'Khairu Azrin', pos: 'MID', ovr: 73, age: 32, value: 660000 },
+                    { name: 'Syamer Kutty Abba', pos: 'MID', ovr: 76, age: 26, value: 1050000 },
+                    { name: 'Rodrigo Dias', pos: 'FWD', ovr: 76, age: 30, value: 1020000 },
+                    { name: 'Nabil Latpi', pos: 'FWD', ovr: 73, age: 31, value: 680000 },
+                    { name: 'Alif Ikmalrizal', pos: 'FWD', ovr: 73, age: 21, value: 740000 },
+                    { name: 'Shafiq Afifi', pos: 'GK', ovr: 71, age: 24, value: 550000 }
+                ]
+            },
+            {
+                id: 'kch',
+                short: 'KCH',
+                name: 'Kuching City FC',
+                stadium: 'Stadium Negeri Sarawak, Kuching',
+                color: '#16a34a',
+                secondary: '#0f172a',
+                budget: 4800000,
+                objective: 'Tamat Top 8 Liga Super',
+                players: [
+                    { name: 'Wan Azraie', pos: 'GK', ovr: 72, age: 37, value: 550000 },
+                    { name: 'Jimmy Raymond', pos: 'DEF', ovr: 73, age: 28, value: 680000 },
+                    { name: 'James Okwuosa', pos: 'DEF', ovr: 76, age: 33, value: 980000 },
+                    { name: 'Yuki Tanigawa', pos: 'DEF', ovr: 75, age: 27, value: 880000 },
+                    { name: 'Arif Fadzilah', pos: 'DEF', ovr: 73, age: 28, value: 680000 },
+                    { name: 'Petrus Shitembi', pos: 'MID', ovr: 77, age: 32, value: 1150000 },
+                    { name: 'Danial Amier', pos: 'MID', ovr: 75, age: 27, value: 900000 },
+                    { name: 'Alif Hassan', pos: 'MID', ovr: 73, age: 33, value: 650000 },
+                    { name: 'Jordan Mintah', pos: 'FWD', ovr: 77, age: 28, value: 1200000 },
+                    { name: 'Tchetche Kipre', pos: 'FWD', ovr: 77, age: 36, value: 1150000 },
+                    { name: 'Shamie Iszuan', pos: 'FWD', ovr: 74, age: 29, value: 760000 },
+                    { name: 'Shaiful Wazizi', pos: 'GK', ovr: 71, age: 25, value: 550000 }
+                ]
+            },
+            {
+                id: 'pdrm',
+                short: 'PDRM',
+                name: 'PDRM FC',
+                stadium: 'Stadium Majlis Perbandaran Selayang',
+                color: '#1e40af',
+                secondary: '#f8fafc',
+                budget: 4200000,
+                objective: 'Elak Zon Bawah & Cipta Kejutan Piala',
+                players: [
+                    { name: 'Bryan See', pos: 'GK', ovr: 73, age: 30, value: 660000 },
+                    { name: 'Amir Saiful', pos: 'DEF', ovr: 72, age: 31, value: 600000 },
+                    { name: 'Faith Friday Obilor', pos: 'DEF', ovr: 76, age: 33, value: 980000 },
+                    { name: 'Aliff Naquiddin', pos: 'DEF', ovr: 72, age: 27, value: 600000 },
+                    { name: 'Safiee Ahmad', pos: 'DEF', ovr: 72, age: 28, value: 620000 },
+                    { name: 'Kyaw Min Oo', pos: 'MID', ovr: 75, age: 27, value: 880000 },
+                    { name: 'Fadi Awad', pos: 'MID', ovr: 75, age: 31, value: 860000 },
+                    { name: 'Fakhrul Azim', pos: 'MID', ovr: 72, age: 24, value: 620000 },
+                    { name: 'Ifedayo Olusegun', pos: 'FWD', ovr: 78, age: 33, value: 1350000 },
+                    { name: 'Bruno Suzuki', pos: 'FWD', ovr: 75, age: 33, value: 880000 },
+                    { name: 'Shahrel Fikri', pos: 'FWD', ovr: 75, age: 29, value: 920000 },
+                    { name: 'Nor Hakeem', pos: 'GK', ovr: 71, age: 26, value: 540000 }
+                ]
+            }
+        ];
+
+        // Senarai Bintang Pasaran Perpindahan Tambahan (Pemain Kebangsaan di Luar Negara & Import)
+        const EXTRA_MARKET_PLAYERS = [
+            { name: 'Dion Cools', pos: 'DEF', ovr: 83, age: 28, value: 2800000, clubOrigin: 'Buriram United' },
+            { name: 'Luqman Hakim', pos: 'FWD', ovr: 77, age: 22, value: 1450000, clubOrigin: 'Ejen Bebas / Jepun' },
+            { name: 'Fergus Tierney', pos: 'FWD', ovr: 76, age: 21, value: 1300000, clubOrigin: 'Skuad B-23 Malaysia' },
+            { name: 'Endrick dos Santos', pos: 'MID', ovr: 81, age: 29, value: 2100000, clubOrigin: 'Ho Chi Minh City' },
+            { name: 'Junior Eldstal', pos: 'DEF', ovr: 77, age: 32, value: 1150000, clubOrigin: 'Ejen Bebas' },
+            { name: 'Kogileswaran Raj', pos: 'MID', ovr: 75, age: 25, value: 950000, clubOrigin: 'Ejen Bebas' },
+            { name: 'Liridon Krasniqi', pos: 'MID', ovr: 76, age: 32, value: 1050000, clubOrigin: 'Ejen Bebas' },
+            { name: 'Guilherme de Paula', pos: 'FWD', ovr: 75, age: 37, value: 850000, clubOrigin: 'Ejen Bebas' },
+            { name: 'Sumareh Mohamadou', pos: 'FWD', ovr: 76, age: 29, value: 1100000, clubOrigin: 'Ejen Bebas' },
+            { name: 'Nazmi Faiz Mansor', pos: 'MID', ovr: 78, age: 29, value: 1400000, clubOrigin: 'Ejen Bebas' },
+            { name: 'Samuel Bone', pos: 'DEF', ovr: 76, age: 26, value: 1050000, clubOrigin: 'Ejen Bebas' },
+            { name: 'Kiko Insa', pos: 'DEF', ovr: 75, age: 36, value: 800000, clubOrigin: 'Ejen Bebas' }
+        ];
+
+        // --- 3. ENJIN AUDIO SINTETIK (TANPA URL LUAR) ---
+        class StadiumAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+            }
+            playWhistle(long = false) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const now = this.ctx.currentTime;
+                    osc.frequency.setValueAtTime(2850, now);
+                    osc.frequency.linearRampToValueAtTime(3100, now + 0.08);
+                    osc.frequency.linearRampToValueAtTime(2750, now + (long ? 0.55 : 0.25));
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (long ? 0.6 : 0.28));
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + (long ? 0.6 : 0.28));
+                } catch (e) {}
+            }
+            playGoalCheer() {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                        gain.gain.setValueAtTime(0.09, now + idx * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.45);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.07);
+                        osc.stop(now + idx * 0.07 + 0.45);
+                    });
+                } catch (e) {}
+            }
+        }
+        const audio = new StadiumAudio();
+
+        // --- 4. KEADAAN GLOBAL PERMAINAN ---
+        let currentEmail = null;
+        let state = null;
+        let selectedClubId = null;
+        let selectedSwapIndex = null;
+        let matchTimer = null;
+        let matchSpeed = 1;
+        let activeMatch = null;
+        let pitchAnimId = null;
+
+        // --- 5. FUNGSI UTILITI & NOTIFIKASI ---
+        function formatRM(amount) {
+            return 'RM ' + Math.round(amount).toLocaleString('ms-MY');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+                info: 'bg-slate-900/95 border-cyan-500/60 text-cyan-200',
+                trophy: 'bg-amber-950/95 border-amber-500/60 text-amber-200'
+            };
+            toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold backdrop-blur-md transition-all duration-300 ${styles[type] || styles.success}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function openConfirmModal(title, body, onConfirm) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            modal.classList.remove('hidden');
+
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            const cancelBtn = document.getElementById('modalCancelBtn');
+
+            const cleanup = () => modal.classList.add('hidden');
+            confirmBtn.onclick = () => { cleanup(); onConfirm(); };
+            cancelBtn.onclick = cleanup;
+        }
+
+        function getClubById(id) {
+            return MALAYSIA_CLUBS_DATA.find(c => c.id === id);
+        }
+
+        function calculateSquadOvr(players) {
+            if (!players || players.length === 0) return 75;
+            const starters = players.slice(0, 11);
+            const sum = starters.reduce((acc, p) => acc + p.ovr, 0);
+            return Math.round(sum / starters.length);
+        }
+
+        // --- 6. LOGIK LOG MASUK & PENDAFTARAN E-MEL ---
+        let authMode = 'login';
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('authModeLoginBtn');
+            const regBtn = document.getElementById('authModeRegisterBtn');
+            const nameField = document.getElementById('registerNameField');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            document.getElementById('authMessageBox').classList.add('hidden');
+
+            if (mode === 'register') {
+                regBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition';
+                loginBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+                nameField.classList.remove('hidden');
+                submitBtn.textContent = '⚽ Daftar Akaun & Teruskan';
+            } else {
+                loginBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition';
+                regBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+                nameField.classList.add('hidden');
+                submitBtn.textContent = '⚽ Log Masuk & Mula Mengurus';
+            }
+        }
+
+        function showAuthMessage(msg, isError = true) {
+            const box = document.getElementById('authMessageBox');
+            box.textContent = msg;
+            box.className = isError
+                ? 'mb-4 p-3 rounded-xl border border-rose-500/50 bg-rose-950/90 text-rose-200 text-xs font-semibold'
+                : 'mb-4 p-3 rounded-xl border border-emerald-500/50 bg-emerald-950/90 text-emerald-200 text-xs font-semibold';
+            box.classList.remove('hidden');
+        }
+
+        function renderRecentAccounts() {
+            const accounts = getAccountsMap();
+            const emails = Object.keys(accounts);
+            const box = document.getElementById('recentAccountsBox');
+            const list = document.getElementById('recentAccountsList');
+
+            if (emails.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            list.innerHTML = emails.map(em => {
+                const acc = accounts[em];
+                const savedRaw = localStorage.getItem(getCareerStorageKey(em));
+                let clubLabel = 'Belum pilih kelab';
+                if (savedRaw) {
+                    try {
+                        const parsed = JSON.parse(savedRaw);
+                        const c = getClubById(parsed.userClubId);
+                        if (c) clubLabel = `${c.name} (Musim ${parsed.season})`;
+                    } catch (e) {}
+                }
+                return `
+                    <button type="button" data-quick-email="${em}" class="quick-login-btn flex items-center justify-between p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition">
+                        <div>
+                            <div class="text-xs font-bold text-white">${em}</div>
+                            <div class="text-[11px] text-slate-400">${acc.managerName} • ${clubLabel}</div>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-400">Pilih →</span>
+                    </button>
+                `;
+            }).join('');
+
+            list.querySelectorAll('.quick-login-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const em = btn.getAttribute('data-quick-email');
+                    document.getElementById('authEmail').value = em;
+                    setAuthMode('login');
+                    document.getElementById('authPassword').focus();
+                });
+            });
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authPassword').value;
+            const managerNameInput = document.getElementById('authManagerName').value.trim();
+
+            if (!email || !isValidEmail(email)) {
+                showAuthMessage('Sila masukkan alamat e-mel yang sah (contoh: pengurus@ligamalaysia.my).');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showAuthMessage('Kata laluan mestilah sekurang-kurangnya 6 aksara.');
+                return;
+            }
+
+            const accounts = getAccountsMap();
+
+            if (authMode === 'register') {
+                if (!managerNameInput) {
+                    showAuthMessage('Sila masukkan nama pengurus atau ketua jurulatih anda.');
+                    return;
+                }
+                if (accounts[email]) {
+                    showAuthMessage('Alamat e-mel ini sudah berdaftar. Sila tukar ke tab "Log Masuk".');
+                    return;
+                }
+                accounts[email] = {
+                    email,
+                    password,
+                    managerName: managerNameInput,
+                    createdAt: Date.now()
+                };
+                saveAccountsMap(accounts);
+                completeLogin(email, managerNameInput);
+                showToast(`Akaun berjaya didaftarkan! Selamat datang, ${managerNameInput}.`);
+            } else {
+                const existing = accounts[email];
+                if (!existing) {
+                    showAuthMessage('Akaun e-mel tidak ditemui. Sila klik tab "Daftar Akaun Baharu" untuk mendaftar.');
+                    return;
+                }
+                if (existing.password !== password) {
+                    showAuthMessage('Kata laluan yang dimasukkan tidak tepat. Sila cuba lagi.');
+                    return;
+                }
+                completeLogin(email, existing.managerName);
+                showToast(`Log masuk berjaya! Selamat kembali, ${existing.managerName}.`);
+            }
+        }
+
+        function completeLogin(email, managerName) {
+            currentEmail = email;
+            localStorage.setItem(ACTIVE_EMAIL_KEY, email);
+            document.getElementById('setupUserEmail').textContent = email;
+            document.getElementById('managerNameInput').value = managerName || 'Coach Malaya';
+
+            const savedRaw = localStorage.getItem(getCareerStorageKey(email));
+            if (savedRaw) {
+                try {
+                    const parsed = JSON.parse(savedRaw);
+                    if (parsed && parsed.userClubId) {
+                        state = parsed;
+                        enterDashboard();
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            // Tiada kerjaya tersimpan lagi -> ke skrin pilihan 12 kelab
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('setupScreen').classList.remove('hidden');
+            checkSavedCareerForEmail(email);
+        }
+
+        function checkSavedCareerForEmail(email) {
+            const savedRaw = localStorage.getItem(getCareerStorageKey(email));
+            const container = document.getElementById('loadSaveContainer');
+            if (savedRaw) {
+                try {
+                    const parsed = JSON.parse(savedRaw);
+                    const club = getClubById(parsed.userClubId);
+                    if (club) {
+                        document.getElementById('savedClubPreview').textContent = `${club.short} • M${parsed.season}`;
+                        container.classList.remove('hidden');
+                        return;
+                    }
+                } catch (e) {}
+            }
+            container.classList.add('hidden');
+        }
+
+        function handleLogout() {
+            if (activeMatch && activeMatch.running) {
+                clearInterval(matchTimer);
+                activeMatch.running = false;
+            }
+            if (state && currentEmail) {
+                saveCareerState(false);
+            }
+            currentEmail = null;
+            state = null;
+            selectedClubId = null;
+            localStorage.removeItem(ACTIVE_EMAIL_KEY);
+
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('authPassword').value = '';
+            renderRecentAccounts();
+            showToast('Anda telah berjaya log keluar daripada sesi pengurus.', 'info');
+        }
+
+        function saveCareerState(notify = true) {
+            if (!state || !currentEmail) return;
+            try {
+                localStorage.setItem(getCareerStorageKey(currentEmail), JSON.stringify(state));
+                if (notify) showToast(`Kemajuan disimpan untuk akaun ${currentEmail}!`);
+            } catch (e) {
+                if (notify) showToast('Gagal menyimpan kemajuan.', 'error');
+            }
+        }
+
+        // --- 7. PENJANAAN JADUAL MUSIM PENUH (28 MINGGU: LIGA SUPER + PIALA FA + PIALA MALAYSIA) ---
+        function generateRoundRobinFixtures(clubIds) {
+            // Double round-robin untuk 12 kelab = 22 minggu perlawanan liga
+            const teams = [...clubIds];
+            const n = teams.length;
+            const half = n / 2;
+            const firstLeg = [];
+
+            for (let round = 0; round < n - 1; round++) {
+                const roundMatches = [];
+                for (let i = 0; i < half; i++) {
+                    const home = teams[i];
+                    const away = teams[n - 1 - i];
+                    roundMatches.push(round % 2 === 0 ? { home, away } : { home: away, away: home });
+                }
+                firstLeg.push(roundMatches);
+                // Putar pasukan kecuali indeks 0
+                const last = teams.pop();
+                teams.splice(1, 0, last);
+            }
+
+            const secondLeg = firstLeg.map(round =>
+                round.map(m => ({ home: m.away, away: m.home }))
+            );
+
+            return [...firstLeg, ...secondLeg]; // 22 minggu
+        }
+
+        function createKnockoutCup(name, clubIds) {
+            // 12 kelab: 4 kelab mendapat 'bye' terus ke Suku Akhir (8 pasukan), 8 kelab beraksi di Pusingan Awal
+            const shuffled = [...clubIds].sort(() => Math.random() - 0.5);
+            const byeTeams = shuffled.slice(0, 4);
+            const prelimTeams = shuffled.slice(4);
+
+            const prelimMatches = [];
+            for (let i = 0; i < prelimTeams.length; i += 2) {
+                prelimMatches.push({
+                    id: `${name}_P_${i / 2}`,
+                    home: prelimTeams[i],
+                    away: prelimTeams[i + 1],
+                    homeGoals: null,
+                    awayGoals: null,
+                    winner: null,
+                    penalties: null
+                });
+            }
+
+            return {
+                name,
+                stage: 'prelim', // prelim -> qf -> sf -> final -> completed
+                byeTeams,
+                prelimMatches,
+                qfMatches: [],
+                sfMatches: [],
+                finalMatch: null,
+                champion: null
+            };
+        }
+
+        function buildSeasonSchedule(clubIds) {
+            const leagueRounds = generateRoundRobinFixtures(clubIds);
+            // Susunan 28 minggu semusim:
+            // Minggu 1-6: Liga Super (Pusingan 1-6)
+            // Minggu 7: Piala FA (Pusingan Awal)
+            // Minggu 8-12: Liga Super (Pusingan 7-11)
+            // Minggu 13: Piala FA (Suku Akhir)
+            // Minggu 14-17: Liga Super (Pusingan 12-15)
+            // Minggu 18: Piala FA (Separuh Akhir)
+            // Minggu 19: Piala FA (Akhir)
+            // Minggu 20-23: Liga Super (Pusingan 16-19)
+            // Minggu 24: Piala Malaysia (Pusingan Awal)
+            // Minggu 25: Liga Super (Pusingan 20-21 digabung/berturutan -> kita susun tepat 22 minggu liga + 6 minggu piala = 28 minggu!)
+            const schedule = [];
+            let lIdx = 0;
+
+            for (let w = 1; w <= 28; w++) {
+                if (w === 7) {
+                    schedule.push({ week: w, comp: 'FA_CUP', stage: 'prelim', label: 'Piala FA Malaysia • Pusingan Awal' });
+                } else if (w === 12) {
+                    schedule.push({ week: w, comp: 'FA_CUP', stage: 'qf', label: 'Piala FA Malaysia • Suku Akhir' });
+                } else if (w === 16) {
+                    schedule.push({ week: w, comp: 'FA_CUP', stage: 'sf', label: 'Piala FA Malaysia • Separuh Akhir' });
+                } else if (w === 18) {
+                    schedule.push({ week: w, comp: 'FA_CUP', stage: 'final', label: 'PERLAWANAN AKHIR PIALA FA MALAYSIA' });
+                } else if (w === 25) {
+                    schedule.push({ week: w, comp: 'MY_CUP', stage: 'prelim', label: 'Piala Malaysia • Pusingan Awal' });
+                } else if (w === 26) {
+                    schedule.push({ week: w, comp: 'MY_CUP', stage: 'qf', label: 'Piala Malaysia • Suku Akhir' });
+                } else if (w === 27) {
+                    schedule.push({ week: w, comp: 'MY_CUP', stage: 'sf', label: 'Piala Malaysia • Separuh Akhir' });
+                } else if (w === 28) {
+                    schedule.push({ week: w, comp: 'MY_CUP', stage: 'final', label: 'PERLAWANAN AKHIR PIALA MALAYSIA' });
+                } else {
+                    // 20 minggu? Mari pastikan tepat 22 minggu liga (22 + 8 piala = 30 minggu)!
+                }
+            }
+
+            // Susun tepat 30 minggu (22 Minggu Liga Super + 4 Pusingan Piala FA + 4 Pusingan Piala Malaysia)
+            const fullSchedule = [];
+            const cupSlots = {
+                6: { comp: 'FA_CUP', stage: 'prelim', label: 'Piala FA Malaysia • Pusingan Awal' },
+                11: { comp: 'FA_CUP', stage: 'qf', label: 'Piala FA Malaysia • Suku Akhir' },
+                15: { comp: 'FA_CUP', stage: 'sf', label: 'Piala FA Malaysia • Separuh Akhir' },
+                18: { comp: 'FA_CUP', stage: 'final', label: 'AKHIR PIALA FA MALAYSIA' },
+                24: { comp: 'MY_CUP', stage: 'prelim', label: 'Piala Malaysia • Pusingan Awal' },
+                27: { comp: 'MY_CUP', stage: 'qf', label: 'Piala Malaysia • Suku Akhir' },
+                29: { comp: 'MY_CUP', stage: 'sf', label: 'Piala Malaysia • Separuh Akhir' },
+                30: { comp: 'MY_CUP', stage: 'final', label: 'AKHIR PIALA MALAYSIA' }
+            };
+
+            let leagueRoundNumber = 0;
+            for (let w = 1; w <= 30; w++) {
+                if (cupSlots[w]) {
+                    fullSchedule.push({ week: w, ...cupSlots[w] });
+                } else {
+                    fullSchedule.push({
+                        week: w,
+                        comp: 'LEAGUE',
+                        roundIndex: leagueRoundNumber,
+                        label: `Liga Super Malaysia • Perlawanan ${leagueRoundNumber + 1}/22`,
+                        matches: leagueRounds[leagueRoundNumber]
+                    });
+                    leagueRoundNumber++;
+                }
+            }
+            return fullSchedule;
+        }
+
+        // --- 8. PERMULAAN KERJAYA BAHARU & MUSIM SETERUSNYA ---
+        function renderClubSelection() {
+            const grid = document.getElementById('clubSelectionGrid');
+            grid.innerHTML = MALAYSIA_CLUBS_DATA.map(club => {
+                const avgOvr = calculateSquadOvr(club.players);
+                const isSelected = selectedClubId === club.id;
+                return `
+                    <div data-club-id="${club.id}" class="club-card p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between ${isSelected ? 'bg-emerald-950/60 border-emerald-400 ring-2 ring-emerald-400/40' : 'bg-slate-950/90 border-slate-800 hover:border-slate-600'}">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-black text-xs text-white shadow border border-white/20" style="background: linear-gradient(135deg, ${club.color}, ${club.secondary})">
+                                    ${club.short}
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 font-black text-xs">${avgOvr} OVR</span>
+                            </div>
+                            <h3 class="font-black text-sm text-white">${club.name}</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">🏟️ ${club.stadium}</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+                            <span class="text-slate-400">Bajet:</span>
+                            <span class="font-bold text-emerald-400">${formatRM(club.budget)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.club-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    selectedClubId = card.getAttribute('data-club-id');
+                    const club = getClubById(selectedClubId);
+                    document.getElementById('selectedClubSummary').innerHTML = `
+                        Kelab Dipilih: <strong class="text-emerald-400">${club.name}</strong> • Sasaran: <span class="text-amber-300">${club.objective}</span>
+                    `;
+                    document.getElementById('startCareerBtn').disabled = false;
+                    renderClubSelection();
+                });
+            });
+        }
+
+        function startNewCareer() {
+            if (!selectedClubId || !currentEmail) return;
+            const club = getClubById(selectedClubId);
+            const managerName = document.getElementById('managerNameInput').value.trim() || 'Coach Malaya';
+            const clubIds = MALAYSIA_CLUBS_DATA.map(c => c.id);
+
+            const squads = {};
+            MALAYSIA_CLUBS_DATA.forEach(c => {
+                squads[c.id] = c.players.map((p, idx) => ({
+                    id: `${c.id}_p_${idx}_${Date.now()}`,
+                    ...p,
+                    stamina: 100,
+                    goals: 0
+                }));
+            });
+
+            const standings = {};
+            clubIds.forEach(id => {
+                standings[id] = { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 };
+            });
+
+            const marketPlayers = EXTRA_MARKET_PLAYERS.map((p, idx) => ({
+                id: `mkt_${idx}_${Date.now()}`,
+                ...p,
+                stamina: 100,
+                goals: 0
+            }));
+
+            state = {
+                ownerEmail: currentEmail,
+                managerName,
+                userClubId: selectedClubId,
+                season: 1,
+                week: 1,
+                totalWeeks: 30,
+                budget: club.budget,
+                formation: '4-3-3',
+                tacticStyle: 'balanced',
+                trainingFocus: 'balanced',
+                squads,
+                standings,
+                schedule: buildSeasonSchedule(clubIds),
+                faCup: createKnockoutCup('Piala FA', clubIds),
+                malaysiaCup: createKnockoutCup('Piala Malaysia', clubIds),
+                marketPlayers,
+                lastRoundResults: [],
+                financeLogs: [
+                    { text: `Peruntukan bajet awal musim ${club.name}`, amount: club.budget, type: 'in' }
+                ],
+                trophies: {
+                    ligaSuper: 0,
+                    faCup: 0,
+                    malaysiaCup: 0,
+                    history: []
+                }
+            };
+
+            saveCareerState(false);
+            enterDashboard();
+            audio.playWhistle(false);
+            showToast(`Selamat bertugas di ${club.name}, ${managerName}!`);
+        }
+
+        function startNextSeason() {
+            const clubIds = MALAYSIA_CLUBS_DATA.map(c => c.id);
+            state.season += 1;
+            state.week = 1;
+            state.totalWeeks = 30;
+
+            // Reset carta liga & stamina pemain
+            clubIds.forEach(id => {
+                state.standings[id] = { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 };
+                state.squads[id].forEach(p => {
+                    p.stamina = 100;
+                    p.goals = 0;
+                });
+            });
+
+            // Suntikan penajaan musim baharu
+            const sponsorBonus = 4500000;
+            state.budget += sponsorBonus;
+            state.financeLogs.unshift({
+                text: `Tajaan rasmi permulaan Musim ${state.season}`,
+                amount: sponsorBonus,
+                type: 'in'
+            });
+
+            state.schedule = buildSeasonSchedule(clubIds);
+            state.faCup = createKnockoutCup('Piala FA', clubIds);
+            state.malaysiaCup = createKnockoutCup('Piala Malaysia', clubIds);
+            state.lastRoundResults = [];
+
+            saveCareerState(false);
+            refreshAllUI();
+            prepareNextMatchUI();
+            showToast(`Musim ${state.season} Liga Super Malaysia bermula!`, 'trophy');
+        }
+
+        // --- 9. PAPAN PEMUKA & PENGURUSAN TAB ---
+        function enterDashboard() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            refreshAllUI();
+            prepareNextMatchUI();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab') === tabName;
+                if (isTarget) {
+                    btn.className = 'nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition';
+                } else {
+                    const isTrophy = btn.getAttribute('data-tab') === 'trophies';
+                    btn.className = `nav-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold ${isTrophy ? 'text-amber-300' : 'text-slate-300'} hover:bg-slate-800 transition`;
+                }
+            });
+
+            if (tabName === 'matchday') resizePitchCanvas();
+        }
+
+        function getSortedLeagueStandings() {
+            return MALAYSIA_CLUBS_DATA.map(club => ({
+                club,
+                ...state.standings[club.id]
+            })).sort((a, b) => {
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                const gdA = a.gf - a.ga;
+                const gdB = b.gf - b.ga;
+                if (gdB !== gdA) return gdB - gdA;
+                return b.gf - a.gf;
+            });
+        }
+
+        function refreshAllUI() {
+            if (!state) return;
+            const club = getClubById(state.userClubId);
+            const userSquad = state.squads[state.userClubId];
+            const ovr = calculateSquadOvr(userSquad);
+            const sorted = getSortedLeagueStandings();
+            const rank = sorted.findIndex(item => item.club.id === state.userClubId) + 1;
+            const totalTrophies = state.trophies.ligaSuper + state.trophies.faCup + state.trophies.malaysiaCup;
+
+            // Header
+            const badge = document.getElementById('headerClubBadge');
+            badge.textContent = club.short;
+            badge.style.background = `linear-gradient(135deg, ${club.color}, ${club.secondary})`;
+            document.getElementById('headerClubName').textContent = club.name;
+            document.getElementById('headerLeaguePos').textContent = `Tangga #${rank}`;
+            document.getElementById('headerTrophyCount').textContent = `🏆 ${totalTrophies} Piala`;
+            document.getElementById('headerStadium').textContent = club.stadium;
+            document.getElementById('headerManagerName').textContent = state.managerName;
+            document.getElementById('headerUserEmail').textContent = currentEmail || state.ownerEmail || '-';
+            document.getElementById('headerBudget').textContent = formatRM(state.budget);
+            document.getElementById('headerSquadOvr').textContent = `${ovr} OVR`;
+
+            if (state.week <= state.totalWeeks) {
+                const slot = state.schedule[state.week - 1];
+                const compShort = slot.comp === 'LEAGUE' ? 'Liga Super' : (slot.comp === 'FA_CUP' ? 'Piala FA' : 'Piala Malaysia');
+                document.getElementById('headerWeek').textContent = `M${state.season} • ${state.week}/${state.totalWeeks} (${compShort})`;
+            } else {
+                document.getElementById('headerWeek').textContent = `Musim ${state.season} Tamat`;
+            }
+
+            // Render semua bahagian
+            renderSquadTab();
+            renderLeagueAndCupsTab(sorted);
+            renderTransfersTab();
+            renderTrainingAndFinanceTab();
+            renderTrophyCabinetTab();
+            renderRoundResults();
+        }
+
+        // --- 10. ENJIN HARI PERLAWANAN & SIMULASI PADANG MINI 2D ---
+        function getUserMatchForCurrentWeek() {
+            if (state.week > state.totalWeeks) return null;
+            const slot = state.schedule[state.week - 1];
+
+            if (slot.comp === 'LEAGUE') {
+                const m = slot.matches.find(x => x.home === state.userClubId || x.away === state.userClubId);
+                return { slot, match: m, isCup: false };
+            }
+
+            const cup = slot.comp === 'FA_CUP' ? state.faCup : state.malaysiaCup;
+            const stageMatches = getCupStageMatches(cup, slot.stage);
+            const m = stageMatches.find(x => x.home === state.userClubId || x.away === state.userClubId);
+            return { slot, match: m || null, isCup: true, cup };
+        }
+
+        function getCupStageMatches(cup, stage) {
+            if (stage === 'prelim') return cup.prelimMatches;
+            if (stage === 'qf') return cup.qfMatches;
+            if (stage === 'sf') return cup.sfMatches;
+            if (stage === 'final') return cup.finalMatch ? [cup.finalMatch] : [];
+            return [];
+        }
+
+        function prepareNextMatchUI() {
+            const seasonEndBanner = document.getElementById('seasonEndBanner');
+            const activeCard = document.getElementById('matchdayActiveCard');
+
+            if (state.week > state.totalWeeks) {
+                seasonEndBanner.classList.remove('hidden');
+                activeCard.classList.add('hidden');
+                const sorted = getSortedLeagueStandings();
+                const champ = sorted[0].club;
+                document.getElementById('seasonEndTitle').textContent = `Musim ${state.season} Selesai! Juara Liga: ${champ.name}`;
+                document.getElementById('seasonEndSummary').textContent = `Kelab anda menamatkan Liga Super di tangga #${sorted.findIndex(x => x.club.id === state.userClubId) + 1}. Bersedia untuk cabaran musim baharu!`;
+                return;
+            }
+
+            seasonEndBanner.classList.add('hidden');
+            activeCard.classList.remove('hidden');
+
+            const info = getUserMatchForCurrentWeek();
+            const slot = info.slot;
+            document.getElementById('matchCompBadge').textContent = slot.label;
+            document.getElementById('penaltyScoreText').classList.add('hidden');
+
+            if (!info.match) {
+                // Kelab pengguna mendapat 'Bye' atau sudah tersingkir dalam pusingan piala ini
+                const userClub = getClubById(state.userClubId);
+                document.getElementById('matchVenueLabel').textContent = '📅 Minggu Rehat / Simulasi Piala';
+                document.getElementById('homeTeamName').textContent = userClub.name;
+                document.getElementById('homeTeamOvr').textContent = 'Tiada Perlawanan Minggu Ini';
+                document.getElementById('homeTeamBadge').textContent = userClub.short;
+                document.getElementById('homeTeamBadge').style.background = `linear-gradient(135deg, ${userClub.color}, ${userClub.secondary})`;
+
+                document.getElementById('awayTeamName').textContent = 'Perlawanan Kelab Lain';
+                document.getElementById('awayTeamOvr').textContent = slot.label;
+                document.getElementById('awayTeamBadge').textContent = 'PIALA';
+                document.getElementById('awayTeamBadge').style.background = '#334155';
+
+                document.getElementById('matchClock').textContent = '-';
+                document.getElementById('homeScore').textContent = '0';
+                document.getElementById('awayScore').textContent = '0';
+                document.getElementById('matchStatusBadge').textContent = 'Simulasi Pantas';
+
+                const kickoffBtn = document.getElementById('kickoffBtn');
+                kickoffBtn.disabled = false;
+                kickoffBtn.textContent = '⏩ Simulasikan Pusingan Piala';
+                kickoffBtn.onclick = () => simulateNonUserCupRound(info);
+
+                document.getElementById('commentaryFeed').innerHTML = `
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
+                        Pasukan anda tidak terlibat dalam aksi <strong>${slot.label}</strong> minggu ini (laluan percuma / sudah selesai pusingan). Klik <strong>Simulasikan Pusingan Piala</strong> untuk meneruskan musim.
+                    </div>
+                `;
+                drawPitchFrame(0.5, 0.5, '#1d4ed8', '#dc2626');
+                return;
+            }
+
+            const homeClub = getClubById(info.match.home);
+            const awayClub = getClubById(info.match.away);
+            const homeOvr = calculateSquadOvr(state.squads[homeClub.id]);
+            const awayOvr = calculateSquadOvr(state.squads[awayClub.id]);
+
+            document.getElementById('matchVenueLabel').textContent = `🏟️ ${homeClub.stadium}`;
+            document.getElementById('homeTeamName').textContent = homeClub.name;
+            document.getElementById('homeTeamOvr').textContent = `${homeOvr} OVR`;
+            document.getElementById('homeTeamBadge').textContent = homeClub.short;
+            document.getElementById('homeTeamBadge').style.background = `linear-gradient(135deg, ${homeClub.color}, ${homeClub.secondary})`;
+
+            document.getElementById('awayTeamName').textContent = awayClub.name;
+            document.getElementById('awayTeamOvr').textContent = `${awayOvr} OVR`;
+            document.getElementById('awayTeamBadge').textContent = awayClub.short;
+            document.getElementById('awayTeamBadge').style.background = `linear-gradient(135deg, ${awayClub.color}, ${awayClub.secondary})`;
+
+            document.getElementById('matchClock').textContent = "00'";
+            document.getElementById('homeScore').textContent = '0';
+            document.getElementById('awayScore').textContent = '0';
+            document.getElementById('subsLeftCount').textContent = '3';
+            document.getElementById('matchStatusBadge').textContent = 'Sedia Sepak Mula';
+            document.getElementById('liveMentalitySelect').value = state.tacticStyle;
+
+            const kickoffBtn = document.getElementById('kickoffBtn');
+            kickoffBtn.disabled = false;
+            kickoffBtn.textContent = '▶️ Sepak Mula';
+            kickoffBtn.onclick = () => startLiveMatch(info);
+
+            document.getElementById('commentaryFeed').innerHTML = `
+                <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
+                    🏟️ Penyokong membanjiri <strong>${homeClub.stadium}</strong> untuk pertembungan <strong>${homeClub.name}</strong> menentang <strong>${awayClub.name}</strong>!
+                </div>
+            `;
+            drawPitchFrame(0.5, 0.5, homeClub.color, awayClub.color);
+        }
+
+        function simulateNonUserCupRound(info) {
+            const matches = getCupStageMatches(info.cup, info.slot.stage);
+            const results = [];
+            matches.forEach(m => {
+                const res = quickSimulateMatch(m.home, m.away, true);
+                m.homeGoals = res.homeGoals;
+                m.awayGoals = res.awayGoals;
+                m.winner = res.winner;
+                m.penalties = res.penalties;
+                results.push({
+                    comp: info.slot.label,
+                    home: m.home,
+                    away: m.away,
+                    homeGoals: res.homeGoals,
+                    awayGoals: res.awayGoals,
+                    penalties: res.penalties
+                });
+            });
+
+            advanceCupStage(info.cup, info.slot.stage);
+            state.lastRoundResults = results;
+            state.week += 1;
+            saveCareerState(false);
+            refreshAllUI();
+            prepareNextMatchUI();
+            showToast(`Keputusan ${info.slot.label} telah dikemaskini!`, 'info');
+        }
+
+        function startLiveMatch(info) {
+            if (activeMatch && activeMatch.running) return;
+            audio.playWhistle(false);
+
+            const homeClub = getClubById(info.match.home);
+            const awayClub = getClubById(info.match.away);
+            const userIsHome = info.match.home === state.userClubId;
+
+            activeMatch = {
+                running: true,
+                minute: 0,
+                homeGoals: 0,
+                awayGoals: 0,
+                subsLeft: 3,
+                ballX: 0.5,
+                ballY: 0.5,
+                targetX: 0.5,
+                targetY: 0.5,
+                info,
+                homeClub,
+                awayClub,
+                userIsHome
+            };
+
+            const kickoffBtn = document.getElementById('kickoffBtn');
+            kickoffBtn.disabled = true;
+            kickoffBtn.textContent = '⚽ Perlawanan Sedang Berlangsung...';
+            document.getElementById('matchStatusBadge').textContent = 'Separuh Masa Pertama';
+
+            addCommentary(`01' Pengadil meniup wisel permulaan! ${homeClub.name} vs ${awayClub.name} bermula.`, 'info');
+
+            const tickMs = () => Math.max(110, Math.round(520 / matchSpeed));
+
+            const stepMatch = () => {
+                if (!activeMatch || !activeMatch.running) return;
+                activeMatch.minute += 1;
+                const min = activeMatch.minute;
+                document.getElementById('matchClock').textContent = `${String(min).padStart(2, '0')}'`;
+
+                if (min === 45) {
+                    document.getElementById('matchStatusBadge').textContent = 'Separuh Masa Kedua';
+                    addCommentary(`45' Tamat separuh masa pertama! Kedudukan semasa ${homeClub.short} ${activeMatch.homeGoals} - ${activeMatch.awayGoals} ${awayClub.short}.`, 'info');
+                }
+
+                // Kira kekuatan semasa kedua-dua pasukan
+                const homeOvr = calculateSquadOvr(state.squads[homeClub.id]) + 2; // kelebihan tuan rumah
+                const awayOvr = calculateSquadOvr(state.squads[awayClub.id]);
+                const mentality = document.getElementById('liveMentalitySelect').value;
+
+                let homeAttackProb = 0.032 + (homeOvr - awayOvr) * 0.0022;
+                let awayAttackProb = 0.030 + (awayOvr - homeOvr) * 0.0022;
+
+                if (mentality === 'attacking') {
+                    if (userIsHome) { homeAttackProb += 0.012; awayAttackProb += 0.007; }
+                    else { awayAttackProb += 0.012; homeAttackProb += 0.007; }
+                } else if (mentality === 'defensive') {
+                    if (userIsHome) { homeAttackProb -= 0.008; awayAttackProb -= 0.009; }
+                    else { awayAttackProb -= 0.008; homeAttackProb -= 0.009; }
+                }
+
+                const roll = Math.random();
+                if (roll < homeAttackProb) {
+                    // Peluang tuan rumah
+                    activeMatch.targetX = 0.88;
+                    activeMatch.targetY = 0.35 + Math.random() * 0.3;
+                    const scorer = pickScorer(state.squads[homeClub.id]);
+                    if (Math.random() < 0.44) {
+                        activeMatch.homeGoals += 1;
+                        scorer.goals = (scorer.goals || 0) + 1;
+                        document.getElementById('homeScore').textContent = activeMatch.homeGoals;
+                        addCommentary(`${min}' ⚽ GOOOL!! Rembatan padu ${scorer.name} menggegar jaring untuk ${homeClub.name}! (${activeMatch.homeGoals}-${activeMatch.awayGoals})`, 'goal');
+                        if (userIsHome) audio.playGoalCheer();
+                    } else {
+                        addCommentary(`${min}' 🔥 Percubaan berbahaya daripada ${scorer.name} (${homeClub.short}) berjaya ditepis penjaga gol!`, 'chance');
+                    }
+                } else if (roll < homeAttackProb + awayAttackProb) {
+                    // Peluang pelawat
+                    activeMatch.targetX = 0.12;
+                    activeMatch.targetY = 0.35 + Math.random() * 0.3;
+                    const scorer = pickScorer(state.squads[awayClub.id]);
+                    if (Math.random() < 0.44) {
+                        activeMatch.awayGoals += 1;
+                        scorer.goals = (scorer.goals || 0) + 1;
+                        document.getElementById('awayScore').textContent = activeMatch.awayGoals;
+                        addCommentary(`${min}' ⚽ GOOOL!! ${scorer.name} menyudahkan hantaran lintang untuk ${awayClub.name}! (${activeMatch.homeGoals}-${activeMatch.awayGoals})`, 'goal');
+                        if (!userIsHome) audio.playGoalCheer();
+                    } else {
+                        addCommentary(`${min}' ⚡ Serangan balas pantas ${awayClub.short} melalui ${scorer.name} sekadar sipi di tepi tiang!`, 'chance');
+                    }
+                } else {
+                    // Pergerakan bola di tengah padang
+                    activeMatch.targetX = 0.25 + Math.random() * 0.5;
+                    activeMatch.targetY = 0.18 + Math.random() * 0.64;
+                }
+
+                // Animasi bola lancar pada canvas
+                activeMatch.ballX += (activeMatch.targetX - activeMatch.ballX) * 0.65;
+                activeMatch.ballY += (activeMatch.targetY - activeMatch.ballY) * 0.65;
+                drawPitchFrame(activeMatch.ballX, activeMatch.ballY, homeClub.color, awayClub.color);
+
+                if (min >= 90) {
+                    finishLiveMatch();
+                } else {
+                    matchTimer = setTimeout(stepMatch, tickMs());
+                }
+            };
+
+            matchTimer = setTimeout(stepMatch, tickMs());
+        }
+
+        function pickScorer(squad) {
+            const starters = squad.slice(0, 11);
+            const weighted = [];
+            starters.forEach(p => {
+                const weight = p.pos === 'FWD' ? 6 : (p.pos === 'MID' ? 3 : (p.pos === 'DEF' ? 1 : 0));
+                for (let i = 0; i < weight; i++) weighted.push(p);
+            });
+            return weighted[Math.floor(Math.random() * weighted.length)] || starters[10];
+        }
+
+        function addCommentary(text, type = 'normal') {
+            const feed = document.getElementById('commentaryFeed');
+            const div = document.createElement('div');
+            const styles = {
+                goal: 'bg-emerald-950/90 border-emerald-500/60 text-emerald-200 font-bold',
+                chance: 'bg-amber-950/60 border-amber-500/30 text-amber-200',
+                info: 'bg-slate-900 border-slate-700 text-cyan-200 font-semibold',
+                normal: 'bg-slate-900/80 border-slate-800 text-slate-300'
+            };
+            div.className = `p-2.5 rounded-xl border ${styles[type] || styles.normal}`;
+            div.textContent = text;
+            feed.prepend(div);
+        }
+
+        function finishLiveMatch() {
+            activeMatch.running = false;
+            clearTimeout(matchTimer);
+            audio.playWhistle(true);
+
+            const { info, homeClub, awayClub, homeGoals, awayGoals, userIsHome } = activeMatch;
+            let winnerId = null;
+            let penaltiesText = null;
+
+            if (homeGoals > awayGoals) winnerId = homeClub.id;
+            else if (awayGoals > homeGoals) winnerId = awayClub.id;
+            else if (info.isCup) {
+                // Penentuan sepakan penalti jika seri dalam perlawanan Piala
+                const homePen = 4 + Math.floor(Math.random() * 2);
+                let awayPen = 4 + Math.floor(Math.random() * 2);
+                if (homePen === awayPen) {
+                    if (Math.random() < 0.5) awayPen -= 1;
+                    else awayPen += 1;
+                }
+                winnerId = homePen > awayPen ? homeClub.id : awayClub.id;
+                penaltiesText = `${homePen} - ${awayPen}`;
+                const penEl = document.getElementById('penaltyScoreText');
+                penEl.textContent = `Sepakan Penalti: ${homeClub.short} ${homePen} - ${awayPen} ${awayClub.short}`;
+                penEl.classList.remove('hidden');
+                addCommentary(`🎯 Penentuan Sepakan Penalti! ${getClubById(winnerId).name} menang penalti (${penaltiesText})!`, 'goal');
+            }
+
+            addCommentary(`90' Wisel penamat dibunyikan! Keputusan penuh: ${homeClub.name} ${homeGoals} - ${awayGoals} ${awayClub.name}.`, 'info');
+            document.getElementById('matchStatusBadge').textContent = 'Tamat Perlawanan';
+
+            // Simulasi perlawanan kelab-kelab lain pada minggu yang sama
+            const roundResults = [{
+                comp: info.slot.label,
+                home: homeClub.id,
+                away: awayClub.id,
+                homeGoals,
+                awayGoals,
+                penalties: penaltiesText
+            }];
+
+            if (!info.isCup) {
+                // Kemaskini carta untuk perlawanan pengguna
+                updateLeagueStandings(homeClub.id, awayClub.id, homeGoals, awayGoals);
+
+                // Simulasi baki 5 perlawanan Liga Super minggu ini
+                info.slot.matches.forEach(m => {
+                    if (m.home === homeClub.id && m.away === awayClub.id) return;
+                    const res = quickSimulateMatch(m.home, m.away, false);
+                    updateLeagueStandings(m.home, m.away, res.homeGoals, res.awayGoals);
+                    roundResults.push({
+                        comp: info.slot.label,
+                        home: m.home,
+                        away: m.away,
+                        homeGoals: res.homeGoals,
+                        awayGoals: res.awayGoals,
+                        penalties: null
+                    });
+                });
+            } else {
+                // Kemaskini keputusan perlawanan Piala pengguna & perlawanan Piala lain
+                const stageMatches = getCupStageMatches(info.cup, info.slot.stage);
+                stageMatches.forEach(m => {
+                    if (m.home === homeClub.id && m.away === awayClub.id) {
+                        m.homeGoals = homeGoals;
+                        m.awayGoals = awayGoals;
+                        m.winner = winnerId;
+                        m.penalties = penaltiesText;
+                    } else {
+                        const res = quickSimulateMatch(m.home, m.away, true);
+                        m.homeGoals = res.homeGoals;
+                        m.awayGoals = res.awayGoals;
+                        m.winner = res.winner;
+                        m.penalties = res.penalties;
+                        roundResults.push({
+                            comp: info.slot.label,
+                            home: m.home,
+                            away: m.away,
+                            homeGoals: res.homeGoals,
+                            awayGoals: res.awayGoals,
+                            penalties: res.penalties
+                        });
+                    }
+                });
+
+                advanceCupStage(info.cup, info.slot.stage);
+            }
+
+            // Kesan pasca perlawanan: Kewangan, Stamina, Latihan & Semak Juara
+            processPostMatchEffects(userIsHome, homeGoals, awayGoals, winnerId, info);
+
+            state.lastRoundResults = roundResults;
+            state.week += 1;
+
+            // Semak jika perlawanan terakhir Liga Super (Minggu 22 liga) baru tamat -> Anugerah Piala Liga Super
+            if (state.week > state.totalWeeks) {
+                const sorted = getSortedLeagueStandings();
+                const leagueChampId = sorted[0].club.id;
+                if (leagueChampId === state.userClubId) {
+                    state.trophies.ligaSuper += 1;
+                    state.trophies.history.unshift({
+                        season: state.season,
+                        trophy: 'Piala Liga Super Malaysia',
+                        club: getClubById(state.userClubId).name
+                    });
+                    showToast('🏆 TAHNIAH! Kelab anda menjuarai LIGA SUPER MALAYSIA!', 'trophy');
+                }
+            }
+
+            saveCareerState(false);
+            refreshAllUI();
+
+            const kickoffBtn = document.getElementById('kickoffBtn');
+            kickoffBtn.disabled = false;
+            kickoffBtn.textContent = '➡️ Seterusnya (Minggu Hadapan)';
+            kickoffBtn.onclick = () => prepareNextMatchUI();
+        }
+
+        function quickSimulateMatch(homeId, awayId, mustHaveWinner) {
+            const homeOvr = calculateSquadOvr(state.squads[homeId]) + 2;
+            const awayOvr = calculateSquadOvr(state.squads[awayId]);
+            const diff = (homeOvr - awayOvr) * 0.12;
+
+            let homeGoals = Math.max(0, Math.round(Math.random() * 2.5 + diff));
+            let awayGoals = Math.max(0, Math.round(Math.random() * 2.2 - diff));
+            let winner = null;
+            let penalties = null;
+
+            if (homeGoals > awayGoals) winner = homeId;
+            else if (awayGoals > homeGoals) winner = awayId;
+            else if (mustHaveWinner) {
+                const hp = 4 + Math.floor(Math.random() * 2);
+                let ap = 4 + Math.floor(Math.random() * 2);
+                if (hp === ap) ap = hp === 5 ? 4 : 5;
+                winner = hp > ap ? homeId : awayId;
+                penalties = `${hp} - ${ap}`;
+            }
+            return { homeGoals, awayGoals, winner, penalties };
+        }
+
+        function updateLeagueStandings(homeId, awayId, hg, ag) {
+            const h = state.standings[homeId];
+            const a = state.standings[awayId];
+            h.played += 1; a.played += 1;
+            h.gf += hg; h.ga += ag;
+            a.gf += ag; a.ga += hg;
+
+            if (hg > ag) {
+                h.won += 1; h.pts += 3;
+                a.lost += 1;
+            } else if (ag > hg) {
+                a.won += 1; a.pts += 3;
+                h.lost += 1;
+            } else {
+                h.drawn += 1; h.pts += 1;
+                a.drawn += 1; a.pts += 1;
+            }
+        }
+
+        function advanceCupStage(cup, completedStage) {
+            if (completedStage === 'prelim') {
+                const winners = cup.prelimMatches.map(m => m.winner);
+                const qfTeams = [...cup.byeTeams, ...winners].sort(() => Math.random() - 0.5);
+                cup.qfMatches = [];
+                for (let i = 0; i < qfTeams.length; i += 2) {
+                    cup.qfMatches.push({
+                        id: `${cup.name}_QF_${i / 2}`,
+                        home: qfTeams[i],
+                        away: qfTeams[i + 1],
+                        homeGoals: null, awayGoals: null, winner: null, penalties: null
+                    });
+                }
+                cup.stage = 'qf';
+            } else if (completedStage === 'qf') {
+                const winners = cup.qfMatches.map(m => m.winner);
+                cup.sfMatches = [
+                    { id: `${cup.name}_SF_0`, home: winners[0], away: winners[1], homeGoals: null, awayGoals: null, winner: null, penalties: null },
+                    { id: `${cup.name}_SF_1`, home: winners[2], away: winners[3], homeGoals: null, awayGoals: null, winner: null, penalties: null }
+                ];
+                cup.stage = 'sf';
+            } else if (completedStage === 'sf') {
+                const winners = cup.sfMatches.map(m => m.winner);
+                cup.finalMatch = {
+                    id: `${cup.name}_FINAL`,
+                    home: winners[0],
+                    away: winners[1],
+                    homeGoals: null, awayGoals: null, winner: null, penalties: null
+                };
+                cup.stage = 'final';
+            } else if (completedStage === 'final') {
+                const champId = cup.finalMatch.winner;
+                cup.champion = champId;
+                cup.stage = 'completed';
+
+                if (champId === state.userClubId) {
+                    const userClub = getClubById(state.userClubId);
+                    if (cup.name === 'Piala FA') {
+                        state.trophies.faCup += 1;
+                        state.trophies.history.unshift({
+                            season: state.season,
+                            trophy: 'Piala FA Malaysia',
+                            club: userClub.name
+                        });
+                        state.budget += 1500000;
+                        state.financeLogs.unshift({ text: 'Hadiah Juara Piala FA Malaysia', amount: 1500000, type: 'in' });
+                        showToast('🏆 JUARA PIALA FA MALAYSIA! Trofi ditambah ke Kabinet!', 'trophy');
+                    } else {
+                        state.trophies.malaysiaCup += 1;
+                        state.trophies.history.unshift({
+                            season: state.season,
+                            trophy: 'Piala Malaysia',
+                            club: userClub.name
+                        });
+                        state.budget += 2000000;
+                        state.financeLogs.unshift({ text: 'Hadiah Juara Piala Malaysia', amount: 2000000, type: 'in' });
+                        showToast('🏆 JUARA PIALA MALAYSIA! Trofi berprestij ditambah ke Kabinet!', 'trophy');
+                    }
+                }
+            }
+        }
+
+        function processPostMatchEffects(userIsHome, hg, ag, winnerId, info) {
+            const userSquad = state.squads[state.userClubId];
+            const userWon = winnerId === state.userClubId;
+            const userDrew = !winnerId && hg === ag;
+
+            // Kewangan: Tiket & Penajaan vs Gaji
+            const gateReceipt = userIsHome ? (320000 + Math.floor(Math.random() * 140000)) : 140000;
+            const winBonus = userWon ? 180000 : (userDrew ? 75000 : 0);
+            const weeklyWage = userSquad.reduce((acc, p) => acc + Math.round(p.value * 0.012), 0);
+
+            const netChange = gateReceipt + winBonus - weeklyWage;
+            state.budget = Math.max(0, state.budget + netChange);
+            state.financeLogs.unshift({
+                text: `${info.slot.label} (Tiket/Bonus tolak Gaji)`,
+                amount: Math.abs(netChange),
+                type: netChange >= 0 ? 'in' : 'out'
+            });
+
+            // Stamina & Latihan
+            const recoveryMap = { recovery: 22, balanced: 14, intensive: 7 };
+            const ovrChanceMap = { recovery: 0.03, balanced: 0.08, intensive: 0.16 };
+            const recAmount = recoveryMap[state.trainingFocus] || 14;
+            const ovrChance = ovrChanceMap[state.trainingFocus] || 0.08;
+
+            userSquad.forEach((p, idx) => {
+                if (idx < 11) {
+                    p.stamina = Math.max(35, p.stamina - (14 + Math.floor(Math.random() * 6)) + Math.round(recAmount * 0.5));
+                } else {
+                    p.stamina = Math.min(100, p.stamina + recAmount);
+                }
+                if (p.age <= 27 && p.ovr < 90 && Math.random() < ovrChance * 0.25) {
+                    p.ovr += 1;
+                    p.value = Math.round(p.value * 1.08);
+                }
+            });
+        }
+
+        // --- 11. LUKISAN PADANG MINI 2D (CANVAS RESPONSIF) ---
+        function resizePitchCanvas() {
+            const canvas = document.getElementById('pitchCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = Math.max(300, Math.floor(rect.width));
+            canvas.height = Math.max(180, Math.floor(rect.height));
+            const homeColor = activeMatch ? activeMatch.homeClub.color : '#1d4ed8';
+            const awayColor = activeMatch ? activeMatch.awayClub.color : '#dc2626';
+            const bx = activeMatch ? activeMatch.ballX : 0.5;
+            const by = activeMatch ? activeMatch.ballY : 0.5;
+            drawPitchFrame(bx, by, homeColor, awayColor);
+        }
+
+        function drawPitchFrame(ballX, ballY, homeColor, awayColor) {
+            const canvas = document.getElementById('pitchCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Jalur rumput hijau stadium
+            const stripes = 10;
+            const stripeW = w / stripes;
+            for (let i = 0; i < stripes; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#065f46' : '#047857';
+                ctx.fillRect(i * stripeW, 0, stripeW + 1, h);
+            }
+
+            // Garisan padang putih
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 2;
+            const pad = 14;
+            ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+            // Garisan tengah & bulatan tengah
+            ctx.beginPath();
+            ctx.moveTo(w / 2, pad);
+            ctx.lineTo(w / 2, h - pad);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.14, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Kotak penalti kiri & kanan
+            const boxW = w * 0.14;
+            const boxH = h * 0.48;
+            ctx.strokeRect(pad, (h - boxH) / 2, boxW, boxH);
+            ctx.strokeRect(w - pad - boxW, (h - boxH) / 2, boxW, boxH);
+
+            // Titik pemain taktikal 2D (bergerak mengikut posisi bola)
+            const shiftX = (ballX - 0.5) * 0.25;
+            const homeCoords = [
+                [0.08, 0.5], [0.22, 0.2], [0.22, 0.4], [0.22, 0.6], [0.22, 0.8],
+                [0.38, 0.3], [0.38, 0.5], [0.38, 0.7], [0.54, 0.25], [0.56, 0.5], [0.54, 0.75]
+            ];
+            const awayCoords = [
+                [0.92, 0.5], [0.78, 0.2], [0.78, 0.4], [0.78, 0.6], [0.78, 0.8],
+                [0.62, 0.3], [0.62, 0.5], [0.62, 0.7], [0.46, 0.25], [0.44, 0.5], [0.46, 0.75]
+            ];
+
+            homeCoords.forEach(([nx, ny], idx) => {
+                const px = Math.max(pad + 6, Math.min(w - pad - 6, (nx + (idx === 0 ? 0 : shiftX)) * w));
+                const py = ny * h;
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, Math.PI * 2);
+                ctx.fillStyle = homeColor;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            awayCoords.forEach(([nx, ny], idx) => {
+                const px = Math.max(pad + 6, Math.min(w - pad - 6, (nx + (idx === 0 ? 0 : shiftX)) * w));
+                const py = ny * h;
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, Math.PI * 2);
+                ctx.fillStyle = awayColor;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            // Bola
+            const bx = Math.max(pad + 4, Math.min(w - pad - 4, ballX * w));
+            const by = Math.max(pad + 4, Math.min(h - pad - 4, ballY * h));
+            ctx.beginPath();
+            ctx.arc(bx, by, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        // --- 12. RENDER TAB SKUAD, CARTA, PERPINDAHAN, LATIHAN & KABINET TROFI ---
+        function renderRoundResults() {
+            const grid = document.getElementById('roundResultsGrid');
+            if (!state.lastRoundResults || state.lastRoundResults.length === 0) {
+                grid.innerHTML = `<div class="text-slate-500 italic col-span-full">Belum ada perlawanan dimainkan pada minggu ini.</div>`;
+                return;
+            }
+            grid.innerHTML = state.lastRoundResults.map(r => {
+                const h = getClubById(r.home);
+                const a = getClubById(r.away);
+                const isUser = r.home === state.userClubId || r.away === state.userClubId;
+                return `
+                    <div class="p-3 rounded-xl border ${isUser ? 'bg-emerald-950/40 border-emerald-500/40' : 'bg-slate-950 border-slate-800'} flex items-center justify-between">
+                        <span class="font-bold text-slate-200 truncate w-24">${h.short}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 font-black text-white">
+                            ${r.homeGoals} - ${r.awayGoals} ${r.penalties ? `<span class="text-amber-400 text-[10px]">(P:${r.penalties})</span>` : ''}
+                        </span>
+                        <span class="font-bold text-slate-200 truncate w-24 text-right">${a.short}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSquadTab() {
+            document.getElementById('formationSelect').value = state.formation;
+            document.getElementById('tacticStyleSelect').value = state.tacticStyle;
+
+            const squad = state.squads[state.userClubId];
+            const starters = squad.slice(0, 11);
+            const bench = squad.slice(11);
+
+            const renderPlayerRow = (p, globalIdx, isStarter) => {
+                const isSelected = selectedSwapIndex === globalIdx;
+                const stamColor = p.stamina >= 75 ? 'bg-emerald-500' : (p.stamina >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+                return `
+                    <div data-player-idx="${globalIdx}" class="squad-player-row p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2 ${isSelected ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-950 border-slate-800 hover:border-slate-600'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-10 py-1 rounded-lg text-center text-[11px] font-black ${p.pos === 'GK' ? 'bg-amber-500/20 text-amber-300' : (p.pos === 'DEF' ? 'bg-cyan-500/20 text-cyan-300' : (p.pos === 'MID' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'))}">
+                                ${p.pos}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs sm:text-sm text-white truncate">${p.name}</div>
+                                <div class="text-[11px] text-slate-400">Umur ${p.age} • Gol: ${p.goals || 0}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="w-16">
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>Stam</span><span>${p.stamina}%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full ${stamColor}" style="width: ${p.stamina}%"></div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 font-black text-xs text-cyan-300">${p.ovr}</span>
+                        </div>
+                    </div>
+                `;
+            };
+
+            document.getElementById('startingXIList').innerHTML = starters.map((p, i) => renderPlayerRow(p, i, true)).join('');
+            document.getElementById('benchPlayersList').innerHTML = bench.map((p, i) => renderPlayerRow(p, i + 11, false)).join('');
+
+            document.querySelectorAll('.squad-player-row').forEach(row => {
+                row.addEventListener('click', () => {
+                    const idx = parseInt(row.getAttribute('data-player-idx'), 10);
+                    if (selectedSwapIndex === null) {
+                        selectedSwapIndex = idx;
+                        const p1 = squad[idx];
+                        document.getElementById('swapInstructionBanner').classList.remove('hidden');
+                        document.getElementById('swapInstructionText').textContent = `Pemain dipilih: ${p1.name} (${p1.pos}). Klik pemain lain untuk menukar posisi.`;
+                        renderSquadTab();
+                    } else if (selectedSwapIndex === idx) {
+                        selectedSwapIndex = null;
+                        document.getElementById('swapInstructionBanner').classList.add('hidden');
+                        renderSquadTab();
+                    } else {
+                        const temp = squad[selectedSwapIndex];
+                        squad[selectedSwapIndex] = squad[idx];
+                        squad[idx] = temp;
+                        selectedSwapIndex = null;
+                        document.getElementById('swapInstructionBanner').classList.add('hidden');
+                        saveCareerState(false);
+                        refreshAllUI();
+                        showToast('Pertukaran pemain skuad berjaya!');
+                    }
+                });
+            });
+        }
+
+        function renderLeagueAndCupsTab(sortedStandings) {
+            const tbody = document.getElementById('leagueTableBody');
+            tbody.innerHTML = sortedStandings.map((row, idx) => {
+                const pos = idx + 1;
+                const isUser = row.club.id === state.userClubId;
+                const gd = row.gf - row.ga;
+                let posBadge = `<span class="font-bold text-slate-400">${pos}</span>`;
+                if (pos === 1) posBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">1</span>`;
+                else if (pos === 2) posBadge = `<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-black">2</span>`;
+
+                return `
+                    <tr class="${isUser ? 'bg-emerald-950/50 font-bold' : 'hover:bg-slate-800/40'}">
+                        <td class="py-2.5 px-2">${posBadge}</td>
+                        <td class="py-2.5 px-2 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-black text-white shrink-0" style="background:${row.club.color}">${row.club.short}</span>
+                            <span class="${isUser ? 'text-emerald-300' : 'text-slate-200'} truncate">${row.club.name}</span>
+                        </td>
+                        <td class="py-2.5 px-2 text-center">${row.played}</td>
+                        <td class="py-2.5 px-2 text-center">${row.won}</td>
+                        <td class="py-2.5 px-2 text-center">${row.drawn}</td>
+                        <td class="py-2.5 px-2 text-center">${row.lost}</td>
+                        <td class="py-2.5 px-2 text-center">${row.gf}</td>
+                        <td class="py-2.5 px-2 text-center">${row.ga}</td>
+                        <td class="py-2.5 px-2 text-center">${gd >= 0 ? '+' + gd : gd}</td>
+                        <td class="py-2.5 px-2 text-center font-black text-white">${row.pts}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderCupBracket(state.faCup, 'faCupBracketContainer', 'faCupStatusBadge');
+            renderCupBracket(state.malaysiaCup, 'malaysiaCupBracketContainer', 'malaysiaCupStatusBadge');
+        }
+
+        function renderCupBracket(cup, containerId, badgeId) {
+            const container = document.getElementById(containerId);
+            const badge = document.getElementById(badgeId);
+            const stageLabels = {
+                prelim: 'Pusingan Awal',
+                qf: 'Suku Akhir',
+                sf: 'Separuh Akhir',
+                final: 'Perlawanan Akhir',
+                completed: 'Tamat • Juara Dinobatkan'
+            };
+            badge.textContent = stageLabels[cup.stage] || cup.stage;
+
+            let html = '';
+            if (cup.champion) {
+                const champ = getClubById(cup.champion);
+                html += `
+                    <div class="p-3 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-200 font-black text-center">
+                        🏆 Juara ${cup.name}: ${champ.name}
+                    </div>
+                `;
+            }
+
+            const renderMatchesBlock = (title, matches) => {
+                if (!matches || matches.length === 0) return '';
+                return `
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-slate-400 mb-1.5">${title}</div>
+                        <div class="space-y-1.5">
+                            ${matches.map(m => {
+                                const h = getClubById(m.home);
+                                const a = getClubById(m.away);
+                                const score = m.homeGoals !== null ? `${m.homeGoals} - ${m.awayGoals}${m.penalties ? ` (P:${m.penalties})` : ''}` : 'vs';
+                                return `
+                                    <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                                        <span class="${m.winner === h.id ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${h.name}</span>
+                                        <span class="px-2 py-0.5 rounded bg-slate-900 font-black text-white">${score}</span>
+                                        <span class="${m.winner === a.id ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${a.name}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            };
+
+            html += renderMatchesBlock('Perlawanan Akhir', cup.finalMatch ? [cup.finalMatch] : []);
+            html += renderMatchesBlock('Separuh Akhir', cup.sfMatches);
+            html += renderMatchesBlock('Suku Akhir', cup.qfMatches);
+            html += renderMatchesBlock('Pusingan Awal (4 Pasukan Bye ke Suku Akhir)', cup.prelimMatches);
+
+            container.innerHTML = html;
+        }
+
+        function renderTransfersTab() {
+            const filter = document.getElementById('transferPosFilter').value;
+            const list = document.getElementById('transferMarketList');
+            const filtered = state.marketPlayers.filter(p => filter === 'ALL' || p.pos === filter);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-400">Tiada pemain dalam kategori ini. Klik "Kemaskini Senarai".</div>`;
+            } else {
+                list.innerHTML = filtered.map(p => {
+                    const canAfford = state.budget >= p.value;
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-black text-cyan-300">${p.pos}</span>
+                                    <span class="font-bold text-sm text-white">${p.name}</span>
+                                    <span class="text-xs font-black text-emerald-400">${p.ovr} OVR</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">Umur ${p.age} • Asal: ${p.clubOrigin || 'Liga Malaysia'}</div>
+                            </div>
+                            <button data-buy-id="${p.id}" ${!canAfford ? 'disabled' : ''} class="buy-player-btn px-3.5 py-2 rounded-xl text-xs font-black transition ${canAfford ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                                Beli (${formatRM(p.value)})
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            list.querySelectorAll('.buy-player-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pid = btn.getAttribute('data-buy-id');
+                    const idx = state.marketPlayers.findIndex(x => x.id === pid);
+                    if (idx === -1) return;
+                    const player = state.marketPlayers[idx];
+                    if (state.budget < player.value) {
+                        showToast('Bajet kelab tidak mencukupi!', 'error');
+                        return;
+                    }
+                    state.budget -= player.value;
+                    state.marketPlayers.splice(idx, 1);
+                    state.squads[state.userClubId].push(player);
+                    state.financeLogs.unshift({
+                        text: `Pembelian pemain: ${player.name}`,
+                        amount: player.value,
+                        type: 'out'
+                    });
+                    saveCareerState(false);
+                    refreshAllUI();
+                    showToast(`Berjaya menandatangani ${player.name}!`);
+                });
+            });
+
+            // Senarai jual pemain skuad sendiri
+            const userSquad = state.squads[state.userClubId];
+            const sellList = document.getElementById('sellSquadList');
+            sellList.innerHTML = userSquad.map(p => {
+                const sellPrice = Math.round(p.value * 0.8);
+                const canSell = userSquad.length > 12;
+                return `
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <span class="font-bold text-white">${p.name}</span>
+                            <span class="text-slate-400 ml-1">(${p.pos} • ${p.ovr} OVR)</span>
+                        </div>
+                        <button data-sell-id="${p.id}" ${!canSell ? 'disabled' : ''} class="sell-player-btn px-3 py-1.5 rounded-lg font-bold transition ${canSell ? 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                            Jual (${formatRM(sellPrice)})
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            sellList.querySelectorAll('.sell-player-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pid = btn.getAttribute('data-sell-id');
+                    const squad = state.squads[state.userClubId];
+                    if (squad.length <= 12) {
+                        showToast('Minimum 12 pemain diperlukan dalam skuad!', 'error');
+                        return;
+                    }
+                    const idx = squad.findIndex(x => x.id === pid);
+                    if (idx === -1) return;
+                    const player = squad[idx];
+                    const sellPrice = Math.round(player.value * 0.8);
+                    squad.splice(idx, 1);
+                    state.budget += sellPrice;
+                    state.marketPlayers.unshift({ ...player, clubOrigin: getClubById(state.userClubId).name });
+                    state.financeLogs.unshift({
+                        text: `Jualan pemain: ${player.name}`,
+                        amount: sellPrice,
+                        type: 'in'
+                    });
+                    saveCareerState(false);
+                    refreshAllUI();
+                    showToast(`${player.name} dijual pada harga ${formatRM(sellPrice)}.`, 'info');
+                });
+            });
+        }
+
+        function renderTrainingAndFinanceTab() {
+            document.querySelectorAll('input[name="trainingFocus"]').forEach(radio => {
+                radio.checked = radio.value === state.trainingFocus;
+            });
+
+            const userSquad = state.squads[state.userClubId];
+            const weeklyWage = userSquad.reduce((acc, p) => acc + Math.round(p.value * 0.012), 0);
+            document.getElementById('financeCurrentBudget').textContent = formatRM(state.budget);
+            document.getElementById('financeWeeklyWage').textContent = formatRM(weeklyWage);
+
+            const logList = document.getElementById('financeLogList');
+            logList.innerHTML = state.financeLogs.slice(0, 15).map(log => `
+                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                    <span class="text-slate-300 truncate pr-2">${log.text}</span>
+                    <span class="font-bold shrink-0 ${log.type === 'in' ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${log.type === 'in' ? '+' : '-'}${formatRM(log.amount)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function renderTrophyCabinetTab() {
+            document.getElementById('cabinetManagerName').textContent = state.managerName;
+            const total = state.trophies.ligaSuper + state.trophies.faCup + state.trophies.malaysiaCup;
+            document.getElementById('cabinetTotalCount').textContent = total;
+            document.getElementById('trophyLigaSuperCount').textContent = state.trophies.ligaSuper;
+            document.getElementById('trophyFaCupCount').textContent = state.trophies.faCup;
+            document.getElementById('trophyMalaysiaCupCount').textContent = state.trophies.malaysiaCup;
+
+            const histList = document.getElementById('trophyHistoryList');
+            if (!state.trophies.history || state.trophies.history.length === 0) {
+                histList.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400">
+                        Belum ada trofi dimenangi lagi. Menangi Liga Super, Piala FA, atau Piala Malaysia untuk mengukir sejarah kelab anda!
+                    </div>
+                `;
+            } else {
+                histList.innerHTML = state.trophies.history.map(item => `
+                    <div class="p-3.5 rounded-2xl bg-amber-950/30 border border-amber-500/40 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-lg">🏆</span>
+                            <div>
+                                <div class="font-black text-amber-300">${item.trophy}</div>
+                                <div class="text-[11px] text-slate-300">${item.club} • Musim ${item.season}</div>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-[11px]">JUARA</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- 13. PENDENGAR ACARA (EVENT LISTENERS) ---
+        document.getElementById('authModeLoginBtn').addEventListener('click', () => setAuthMode('login'));
+        document.getElementById('authModeRegisterBtn').addEventListener('click', () => setAuthMode('register'));
+        document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
+
+        document.getElementById('setupLogoutBtn').addEventListener('click', handleLogout);
+        document.getElementById('dashboardLogoutBtn').addEventListener('click', handleLogout);
+
+        document.getElementById('startCareerBtn').addEventListener('click', startNewCareer);
+        document.getElementById('loadSavedBtn').addEventListener('click', () => {
+            if (currentEmail) completeLogin(currentEmail, document.getElementById('managerNameInput').value);
+        });
+        document.getElementById('saveGameBtn').addEventListener('click', () => saveCareerState(true));
+        document.getElementById('startNextSeasonBtn').addEventListener('click', startNextSeason);
+
+        document.getElementById('switchClubBtn').addEventListener('click', () => {
+            openConfirmModal(
+                'Tukar Kelab Baharu?',
+                'Kemajuan semasa anda disimpan. Adakah anda ingin kembali ke skrin pemilihan 12 kelab Liga Super Malaysia?',
+                () => {
+                    if (activeMatch && activeMatch.running) {
+                        clearTimeout(matchTimer);
+                        activeMatch.running = false;
+                    }
+                    saveCareerState(false);
+                    document.getElementById('dashboardScreen').classList.add('hidden');
+                    document.getElementById('setupScreen').classList.remove('hidden');
+                    checkSavedCareerForEmail(currentEmail);
+                }
+            );
+        });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+            audio.muted = !audio.muted;
+            e.currentTarget.textContent = audio.muted ? '🔇' : '🔊';
+            showToast(audio.muted ? 'Bunyi stadium dibisukan.' : 'Bunyi stadium diaktifkan.', 'info');
+        });
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                matchSpeed = parseInt(btn.getAttribute('data-speed'), 10);
+                document.querySelectorAll('.speed-btn').forEach(b => {
+                    b.className = b === btn
+                        ? 'speed-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black'
+                        : 'speed-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold';
+                });
+            });
+        });
+
+        document.getElementById('quickSubBtn').addEventListener('click', () => {
+            if (!activeMatch || !activeMatch.running) {
+                showToast('Pertukaran langsung hanya boleh dibuat ketika perlawanan berlangsung.', 'info');
+                return;
+            }
+            if (activeMatch.subsLeft <= 0) {
+                showToast('Kuota 3 pertukaran pemain telah habis digunakan!', 'error');
+                return;
+            }
+            const squad = state.squads[state.userClubId];
+            // Cari pemain utama paling letih (kecuali GK) dan tukar dengan simpanan terbaik
+            let tiredIdx = 1;
+            for (let i = 2; i < 11; i++) {
+                if (squad[i].stamina < squad[tiredIdx].stamina) tiredIdx = i;
+            }
+            let freshIdx = 11;
+            for (let j = 12; j < squad.length; j++) {
+                if (squad[j].pos !== 'GK' && squad[j].stamina > squad[freshIdx].stamina) freshIdx = j;
+            }
+            if (!squad[freshIdx] || squad[freshIdx].pos === 'GK') {
+                showToast('Tiada pemain simpanan luar padang yang tersedia.', 'error');
+                return;
+            }
+            const outP = squad[tiredIdx];
+            const inP = squad[freshIdx];
+            squad[tiredIdx] = inP;
+            squad[freshIdx] = outP;
+            activeMatch.subsLeft -= 1;
+            document.getElementById('subsLeftCount').textContent = activeMatch.subsLeft;
+            addCommentary(`${activeMatch.minute}' 🔄 Pertukaran taktikal: ${inP.name} masuk menggantikan ${outP.name}.`, 'info');
+            renderSquadTab();
+        });
+
+        document.getElementById('formationSelect').addEventListener('change', (e) => {
+            state.formation = e.target.value;
+            saveCareerState(false);
+            showToast(`Formasi ditukar kepada ${state.formation}.`, 'info');
+        });
+
+        document.getElementById('tacticStyleSelect').addEventListener('change', (e) => {
+            state.tacticStyle = e.target.value;
+            saveCareerState(false);
+            showToast('Gaya permainan dikemaskini.', 'info');
+        });
+
+        document.getElementById('autoPickBestBtn').addEventListener('click', () => {
+            const squad = state.squads[state.userClubId];
+            const gk = squad.filter(p => p.pos === 'GK').sort((a, b) => b.ovr - a.ovr);
+            const outfield = squad.filter(p => p.pos !== 'GK').sort((a, b) => (b.ovr * 0.7 + b.stamina * 0.3) - (a.ovr * 0.7 + a.stamina * 0.3));
+            const best11 = [...gk.slice(0, 1), ...outfield.slice(0, 10)];
+            const rest = squad.filter(p => !best11.includes(p));
+            state.squads[state.userClubId] = [...best11, ...rest];
+            saveCareerState(false);
+            refreshAllUI();
+            showToast('Kesebelasan utama terbaik & paling cergas telah dipilih!');
+        });
+
+        document.getElementById('cancelSwapBtn').addEventListener('click', () => {
+            selectedSwapIndex = null;
+            document.getElementById('swapInstructionBanner').classList.add('hidden');
+            renderSquadTab();
+        });
+
+        document.getElementById('transferPosFilter').addEventListener('change', renderTransfersTab);
+        document.getElementById('refreshMarketBtn').addEventListener('click', () => {
+            state.marketPlayers.sort(() => Math.random() - 0.5);
+            renderTransfersTab();
+            showToast('Senarai pasaran perpindahan dikemaskini.', 'info');
+        });
+
+        document.querySelectorAll('input[name="trainingFocus"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                state.trainingFocus = e.target.value;
+                saveCareerState(false);
+                showToast('Fokus latihan mingguan telah dikemaskini.', 'info');
+            });
+        });
+
+        document.getElementById('boostTeamMoraleBtn').addEventListener('click', () => {
+            const cost = 250000;
+            if (state.budget < cost) {
+                showToast('Dana kelab tidak mencukupi (Perlu RM 250,000).', 'error');
+                return;
+            }
+            state.budget -= cost;
+            state.squads[state.userClubId].forEach(p => {
+                p.stamina = Math.min(100, p.stamina + 15);
+            });
+            state.financeLogs.unshift({
+                text: 'Kem Bina Semangat & Pemulihan Kilat',
+                amount: cost,
+                type: 'out'
+            });
+            saveCareerState(false);
+            refreshAllUI();
+            showToast('Stamina semua pemain meningkat +15%!');
+        });
+
+        window.addEventListener('resize', resizePitchCanvas);
+
+        // --- 14. INISIALISASI APLIKASI SEMASA MUAT HALAMAN ---
+        window.onload = function () {
+            renderClubSelection();
+            renderRecentAccounts();
+
+            // Semak jika terdapat sesi e-mel yang masih aktif
+            const savedActiveEmail = localStorage.getItem(ACTIVE_EMAIL_KEY);
+            const accounts = getAccountsMap();
+            if (savedActiveEmail && accounts[savedActiveEmail]) {
+                completeLogin(savedActiveEmail, accounts[savedActiveEmail].managerName);
+            }
+        };
+    </script>
+</body>
+</html>
